@@ -67,6 +67,17 @@
   AERONET (2001-), EBAS aerosol at Davos and Jungfraujoch (2004-), solar eclipses 2001-2040; 51
   published figures as checks; backfilled on the Mac. Next: Renaud's review of the drafts;
   backfill on the server. `docs/work-packages/WP5.8-satellite-aerosols-eclipses.md`"
+- WP5.9 (in `main`, 2026-12-27): review the drafts of `dwd_objective_weather_types`,
+  `dwd_gwl_hess_brezowsky`, `dwd_gwl_rea` and `grams_weather_regimes` (WP7: titles,
+  descriptions, labels, warnings, examples), and the choices 2, 3, 5 and 7 of
+  `docs/work-packages/WP5.9-weather-regimes-and-types.md` (the WLK analysis as lead 0, the zones
+  of the two daily DWD catalogues, the weekly read of every Hess-Brezowsky PDF, Grams following
+  the latest release); send any document of yours with figures from these classifications.
+- PLAN.md, row WP5.9 (proposal): "built and in `main`: four datasets (DWD's objective classes with their
+  forecasts, Hess-Brezowsky from DWD's PDFs, GWL-REA, the Grams regimes), `append-only`, the two
+  DWD files that are replaced in place with raw answers kept; published figures as checks for
+  three of them; backfilled on the Mac. Next: Renaud's review of the drafts; the server.
+  `docs/work-packages/WP5.9-weather-regimes-and-types.md`"
 - `skills/review-dataset` (proposal by Claude, 2026-11-16): for a dataset with reference lists,
   check that every station and parameter code of the data is in them, and the inventory dates
   against the first and last values. In WP5.7 this found a station in no list (MLJ) and confirmed

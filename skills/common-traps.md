@@ -92,6 +92,10 @@ When a review or a QA question finds a trap that is not listed here, add it.
 - Do the channels of one series differ between files? EBAS's aethalometer: 520 nm at level 2,
   525 nm at level 1.5; the exact wavelengths of a sun photometer differ per file (367.5 to 368.6
   nm for the nominal 368). Key on the nominal value and keep the exact one in a column.
+- Does a code read as something else in YAML? YAML reads `NO`, `no`, `yes`, `on` and `off` as
+  booleans: DWD's wind code NO (north-east) failed the fetch as "values not declared in
+  categories" until quoted in `datapackage.yaml` (2026-11-16); the Grams regime `no` (no regime)
+  is quoted for the same reason.
 - Is the total the sum of its parts? ENTSO-E wind and solar forecasts (measured 2026-11-15): IT
   equals the sum of its zones, but DE_LU's day-ahead solar and onshore wind exceed the sum of
   the four German TSO areas (Luxembourg; Austria in DE_AT_LU), while its intraday forecast

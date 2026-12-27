@@ -1,0 +1,189 @@
+# Definitions (titles, descriptions, labels, warnings) are Renaud's (skills/add-dataset).
+# WP5.9, 2026-11-16: every definition below is a draft by Claude until he changes or confirms it.
+# Structure (keys, types, refresh) by Claude. Sources of the facts: the docstring of fetch.py,
+# swissgrid_project/data/weather_types/README.md (DWD's description page, read there), and
+# Bissolli, Dittmann and Lang, Nationalatlas Bundesrepublik Deutschland vol. 3 (2003), pp. 62-63.
+name: dwd_objective_weather_types
+title: Objective weather-type classes for Central Europe, analysis and forecasts (DWD)  # draft by Claude
+# draft by Claude
+description: >-
+  DWD's objective weather-type classification (Objektive Wetterlagenklassifikation, WLK): one of
+  40 classes per day for Central Europe, with Germany as the target area, computed from the
+  12 UTC analysis of DWD's operational weather model, and the classes that the same 12 UTC run
+  forecasts for 12 hours to 7 days ahead. A class combines the direction of the wind at 700 hPa,
+  the cyclonality near the ground (950 hPa) and aloft (500 hPa), and the humidity of the air.
+  Analysis from 1979-07-01, forecasts from 2000.
+licenses:
+  - name: CC-BY-4.0
+    path: https://creativecommons.org/licenses/by/4.0/
+    title: Creative Commons Attribution 4.0 International License. Source note "Deutscher Wetterdienst" (https://www.dwd.de/copyright).
+resources:
+  - name: classes
+    # draft by Claude
+    description: >-
+      One row per run and lead. lead_h 0 is the class of the 12 UTC analysis, the class of the
+      day; lead_h 12 to 168 are the classes that this run forecasts.
+    schema:
+      primaryKey: [init_time, valid_at]
+      fields:
+        - name: init_time
+          type: datetime
+          description: The run, UTC. Always 12:00 UTC of the run day.  # draft by Claude
+        - name: valid_at
+          type: datetime
+          # draft by Claude
+          description: >-
+            The instant that the class describes, UTC: init_time + lead_h. 12:00 UTC for the
+            analysis and the leads 24, 48, 72, 96, 120, 144 and 168; 00:00 UTC for the leads 12,
+            36 and 60.
+        - name: lead_h
+          type: integer
+          unit: h
+          # draft by Claude
+          description: >-
+            Hours from init_time to valid_at: 0 for the analysis, then 12, 24, 36, 48, 60, 72, 96,
+            120, 144, 168.
+        - name: wlk_num
+          type: integer
+          description: DWD's number of the class, 1 to 40. One number per code (wlk).  # draft by Claude
+        - name: wlk
+          type: string
+          # draft by Claude
+          description: >-
+            DWD's 5-letter code of the class: letters 1-2 the wind direction, letter 3 the
+            cyclonality near the ground, letter 4 the cyclonality aloft, letter 5 the humidity.
+            The four columns after this one hold the parts.
+          # labels: draft by Claude, from the meaning of the letters; the number comes first
+          categories:
+            - {value: XXAAT, label: "1: no prevailing wind direction, anticyclonic near the ground, anticyclonic aloft, dry"}
+            - {value: NOAAT, label: "2: wind from the north-east, anticyclonic near the ground, anticyclonic aloft, dry"}
+            - {value: SOAAT, label: "3: wind from the south-east, anticyclonic near the ground, anticyclonic aloft, dry"}
+            - {value: SWAAT, label: "4: wind from the south-west, anticyclonic near the ground, anticyclonic aloft, dry"}
+            - {value: NWAAT, label: "5: wind from the north-west, anticyclonic near the ground, anticyclonic aloft, dry"}
+            - {value: XXAAF, label: "6: no prevailing wind direction, anticyclonic near the ground, anticyclonic aloft, humid"}
+            - {value: NOAAF, label: "7: wind from the north-east, anticyclonic near the ground, anticyclonic aloft, humid"}
+            - {value: SOAAF, label: "8: wind from the south-east, anticyclonic near the ground, anticyclonic aloft, humid"}
+            - {value: SWAAF, label: "9: wind from the south-west, anticyclonic near the ground, anticyclonic aloft, humid"}
+            - {value: NWAAF, label: "10: wind from the north-west, anticyclonic near the ground, anticyclonic aloft, humid"}
+            - {value: XXAZT, label: "11: no prevailing wind direction, anticyclonic near the ground, cyclonic aloft, dry"}
+            - {value: NOAZT, label: "12: wind from the north-east, anticyclonic near the ground, cyclonic aloft, dry"}
+            - {value: SOAZT, label: "13: wind from the south-east, anticyclonic near the ground, cyclonic aloft, dry"}
+            - {value: SWAZT, label: "14: wind from the south-west, anticyclonic near the ground, cyclonic aloft, dry"}
+            - {value: NWAZT, label: "15: wind from the north-west, anticyclonic near the ground, cyclonic aloft, dry"}
+            - {value: XXAZF, label: "16: no prevailing wind direction, anticyclonic near the ground, cyclonic aloft, humid"}
+            - {value: NOAZF, label: "17: wind from the north-east, anticyclonic near the ground, cyclonic aloft, humid"}
+            - {value: SOAZF, label: "18: wind from the south-east, anticyclonic near the ground, cyclonic aloft, humid"}
+            - {value: SWAZF, label: "19: wind from the south-west, anticyclonic near the ground, cyclonic aloft, humid"}
+            - {value: NWAZF, label: "20: wind from the north-west, anticyclonic near the ground, cyclonic aloft, humid"}
+            - {value: XXZAT, label: "21: no prevailing wind direction, cyclonic near the ground, anticyclonic aloft, dry"}
+            - {value: NOZAT, label: "22: wind from the north-east, cyclonic near the ground, anticyclonic aloft, dry"}
+            - {value: SOZAT, label: "23: wind from the south-east, cyclonic near the ground, anticyclonic aloft, dry"}
+            - {value: SWZAT, label: "24: wind from the south-west, cyclonic near the ground, anticyclonic aloft, dry"}
+            - {value: NWZAT, label: "25: wind from the north-west, cyclonic near the ground, anticyclonic aloft, dry"}
+            - {value: XXZAF, label: "26: no prevailing wind direction, cyclonic near the ground, anticyclonic aloft, humid"}
+            - {value: NOZAF, label: "27: wind from the north-east, cyclonic near the ground, anticyclonic aloft, humid"}
+            - {value: SOZAF, label: "28: wind from the south-east, cyclonic near the ground, anticyclonic aloft, humid"}
+            - {value: SWZAF, label: "29: wind from the south-west, cyclonic near the ground, anticyclonic aloft, humid"}
+            - {value: NWZAF, label: "30: wind from the north-west, cyclonic near the ground, anticyclonic aloft, humid"}
+            - {value: XXZZT, label: "31: no prevailing wind direction, cyclonic near the ground, cyclonic aloft, dry"}
+            - {value: NOZZT, label: "32: wind from the north-east, cyclonic near the ground, cyclonic aloft, dry"}
+            - {value: SOZZT, label: "33: wind from the south-east, cyclonic near the ground, cyclonic aloft, dry"}
+            - {value: SWZZT, label: "34: wind from the south-west, cyclonic near the ground, cyclonic aloft, dry"}
+            - {value: NWZZT, label: "35: wind from the north-west, cyclonic near the ground, cyclonic aloft, dry"}
+            - {value: XXZZF, label: "36: no prevailing wind direction, cyclonic near the ground, cyclonic aloft, humid"}
+            - {value: NOZZF, label: "37: wind from the north-east, cyclonic near the ground, cyclonic aloft, humid"}
+            - {value: SOZZF, label: "38: wind from the south-east, cyclonic near the ground, cyclonic aloft, humid"}
+            - {value: SWZZF, label: "39: wind from the south-west, cyclonic near the ground, cyclonic aloft, humid"}
+            - {value: NWZZF, label: "40: wind from the north-west, cyclonic near the ground, cyclonic aloft, humid"}
+        - name: advection
+          type: string
+          # draft by Claude
+          description: >-
+            Letters 1-2 of wlk: the direction from which the wind at 700 hPa blows over the target
+            area, in German abbreviations (NO is north-east, SO is south-east), or XX when no
+            direction prevails.
+          categories:
+            - {value: "NO", label: "from the north-east (Nordost)"}  # quoted: YAML reads NO as false
+            - {value: SO, label: "from the south-east (Südost)"}
+            - {value: SW, label: from the south-west}
+            - {value: NW, label: from the north-west}
+            - {value: XX, label: no prevailing direction}
+        - name: cyclonality_950hpa
+          type: string
+          # draft by Claude
+          description: >-
+            Letter 3 of wlk: the cyclonality near the ground, from the curvature of the 950 hPa
+            geopotential over the target area.
+          categories:
+            - {value: A, label: anticyclonic}
+            - {value: Z, label: cyclonic}
+        - name: cyclonality_500hpa
+          type: string
+          # draft by Claude
+          description: >-
+            Letter 4 of wlk: the cyclonality aloft, from the curvature of the 500 hPa geopotential
+            over the target area.
+          categories:
+            - {value: A, label: anticyclonic}
+            - {value: Z, label: cyclonic}
+        - name: humidity
+          type: string
+          # draft by Claude
+          description: >-
+            Letter 5 of wlk: the precipitable water over the target area, above (F, feucht) or
+            below (T, trocken) its mean for the day of the year over 1981-2000.
+          categories:
+            - {value: F, label: humid (feucht)}
+            - {value: T, label: dry (trocken)}
+adele:
+  format_version: 1
+  window: init_time  # the fetch window, the [start, end) filter and the partitions use it (D14)
+  refresh:
+    # The file changes once a day (the run of day D appears on D+1). A run every 6 hours finds
+    # it within 6 hours. Proposal by Claude.
+    every: PT6H
+    # The file holds the whole history, read whole at each call (2.3 MB): a lookback that
+    # covers it from 1979 keeps a correction anywhere in it (G6 by lookback, D33). Proposal.
+    lookback: P20000D
+    horizon: PT0S
+  revisions: append-only
+  # drafts by Claude
+  warnings:
+    - >-
+      The class of a day is the row with lead_h = 0. A query over every row mixes the analysis
+      with the forecasts and counts a day up to 11 times.
+    - >-
+      The run of a day appears in DWD's file on the next day: on 2026-11-16 the file held the
+      run of 2026-11-15 at 16:53 UTC and still not the run of 2026-11-16 at 17:48 UTC. So the
+      forecasts for 12 and 24 hours become readable after the instant that they describe. Until
+      the hour of publication is measured, a backtest should use a run from init_time + 29 h on,
+      not from init_time.
+    - >-
+      The classes describe the weather over Germany and its surroundings, the target area of the
+      method, not over Switzerland: Alpine effects (foehn, fog under an inversion) are not in
+      them.
+    - >-
+      Forecasts exist from the run of 2000-02-29: the leads 24, 48 and 72 only until 2002, all
+      ten leads from 2003 (2002 has runs of both kinds). Some later runs have fewer leads (the
+      run of 2022-05-08 has one, one run of 2019 has none). 34 days have no analysis, all
+      before 2010.
+    - >-
+      The model behind the classes changed over time: IGEL/BKF 1979-1991, the Europa-Modell 1992
+      to 1999-11-21, GME from 1999-11-22, according to DWD's description page, which found no
+      serious break. The page names no model after GME.
+  # questions and SQL by Claude (2026-11-16), results not yet confirmed by Renaud
+  examples:
+    - question: Which class did the 12 UTC analysis give on 2026-11-15?
+      sql: |
+        SELECT wlk, wlk_num
+        FROM dwd_objective_weather_types.classes
+        WHERE lead_h = 0 AND valid_at = TIMESTAMPTZ '2026-11-15 12:00:00+00'
+    - question: How often does the forecast class equal the class of the analysis at the same instant, per lead, runs of 2016-2025?
+      sql: |
+        SELECT f.lead_h, count(*) AS runs,
+               round(100.0 * avg(CASE WHEN f.wlk = a.wlk THEN 1 ELSE 0 END), 1) AS pct_same
+        FROM dwd_objective_weather_types.classes f
+        JOIN dwd_objective_weather_types.classes a ON a.lead_h = 0 AND a.valid_at = f.valid_at
+        WHERE f.lead_h IN (24, 72, 168)
+          AND f.init_time >= '2016-01-01' AND f.init_time < '2026-01-01'
+        GROUP BY 1 ORDER BY 1

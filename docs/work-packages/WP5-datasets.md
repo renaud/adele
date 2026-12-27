@@ -314,7 +314,7 @@ downloads where it has them. The openmeteo_* fetches keep the call budget of the
 themselves. Not backfilled: `deploy/wp5.10-backfill.sh` runs every row on the server (about 30
 days of Open-Meteo's free tier); see `WP5.10-weather-forecasts.md`.
 
-### 2026-11-16, WP5.6 in the worktree `wp5.6`
+### 2026-11-16, WP5.6 in `main`
 
 Built by Claude on 2026-11-16 (`docs/work-packages/WP5.6-bfe-pv.md`):
 
@@ -326,7 +326,7 @@ Built by Claude on 2026-11-16 (`docs/work-packages/WP5.6-bfe-pv.md`):
 - SolarEdge: dropped by Renaud (no API key for the site; not needed).
 - Checks: 3 for the register (SRF, 2025-03-04), none found for the estimate and the forecast.
 
-### 2026-11-16, WP5.8 in the worktree `wp5.8`
+### 2026-11-16, WP5.8 in `main`
 
 Built by Claude (2026-11-16), four datasets, backfilled on the Mac:
 
@@ -343,3 +343,14 @@ Built by Claude (2026-11-16), four datasets, backfilled on the Mac:
   the month's file; Laegeren has level 2.0 up to 2014): `docs/work-packages/WP5.8-satellite-aerosols-eclipses.md`.
 - Left: Renaud's review of the definitions (drafts by Claude, WP7) and of choices 2, 3, 4, 7, 8, 12;
   checks for the satellite; the backfill on the server after WP1.
+
+### 2026-11-16, WP5.9 in `main`
+
+Built by Claude in the worktree `wp5.9` (2026-11-16), four datasets, one per source, all
+`append-only`: `dwd_objective_weather_types` (DWD `wlk_forecast`, with the analysis of `wlk_daily`
+as lead 0: WP4 is in `main`, and both come from one file), `dwd_gwl_hess_brezowsky` (DWD
+`gwl_hb_daily`, `delivery_date` in Europe/Berlin, assumed), `dwd_gwl_rea` (DWD `gwl_rea_daily`,
+`delivery_date` in UTC, assumed), `grams_weather_regimes` (Grams `regimes_grams_3h`). So
+`wlk_daily` leaves "Not in WP5". The two DWD files that are replaced in place keep their raw
+answers (D33). Choices, findings and what is open:
+`docs/work-packages/WP5.9-weather-regimes-and-types.md`.

@@ -1,0 +1,149 @@
+# Definitions (titles, descriptions, labels, warnings) are Renaud's (skills/add-dataset).
+# WP5.9, 2026-11-16: every definition below is a draft by Claude until he changes or confirms it.
+# Structure (keys, types, refresh) by Claude. Sources of the facts: the docstring of fetch.py,
+# DWD's monthly PDFs (legend and count tables) and swissgrid_project/data/weather_types/README.md.
+name: dwd_gwl_hess_brezowsky
+title: Grosswetterlagen after Hess and Brezowsky per day, assigned by DWD's forecasters  # draft by Claude
+# draft by Claude
+description: >-
+  The Grosswetterlage of each day from 2010-01-01, as DWD's forecast centre in Offenbach (the
+  Vorhersage- und Beratungszentrale) assigns it after the catalogue of Hess and Brezowsky: one
+  of 29 large-scale weather patterns over Europe and the eastern North Atlantic, or a transition
+  day. A subjective classification, made once a month for the month before and published as a
+  PDF a median of 33 days after the month. DWD re-issues PDFs, sometimes years later; adele keeps
+  every version that it sees.
+licenses:
+  - name: CC-BY-4.0
+    path: https://creativecommons.org/licenses/by/4.0/
+    title: Creative Commons Attribution 4.0 International License. Source note "Deutscher Wetterdienst" (https://www.dwd.de/copyright).
+resources:
+  - name: types
+    description: One row per day.  # draft by Claude
+    adele:
+      timezone: Europe/Berlin  # assumed: DWD states neither the zone nor the hour of its days (D26)
+    schema:
+      primaryKey: [delivery_date]
+      fields:
+        - name: delivery_date
+          type: date
+          # draft by Claude
+          description: >-
+            The day, as DWD prints it ("Dienstag, den 01. September"). DWD does not say which
+            hours the day covers; it is assumed to be the calendar day in Germany (Europe/Berlin,
+            the same as Europe/Zurich).
+        - name: gwl
+          type: string
+          # draft by Claude
+          description: >-
+            The Grosswetterlage, in DWD's spelling of the legend (the PDFs print some codes in
+            upper case, TRW for TrW, and Ü for U). The same abbreviations as GWL-REA
+            (dwd_gwl_rea), except BM (split there into BMa and BMz) and U (not there).
+          # labels: DWD's number and name from the legend of the PDFs ("Legende zur
+          # Großwetterlagen-Tabelle", gwl_september.pdf of 2026), copied by Claude
+          categories:
+            - {value: Wa, label: "1: Westlage, Mitteleuropa überwiegend antizyklonal"}
+            - {value: Wz, label: "2: Westlage, Mitteleuropa überwiegend zyklonal"}
+            - {value: Ws, label: "3: Südliche Westlage"}
+            - {value: Ww, label: "4: Winkelförmige Westlage"}
+            - {value: SWa, label: "5: Südwestlage, Mitteleuropa überwiegend antizyklonal"}
+            - {value: SWz, label: "6: Südwestlage, Mitteleuropa überwiegend zyklonal"}
+            - {value: NWa, label: "7: Nordwestlage, Mitteleuropa überwiegend antizyklonal"}
+            - {value: NWz, label: "8: Nordwestlage, Mitteleuropa überwiegend zyklonal"}
+            - {value: HM, label: "9: Hoch Mitteleuropa"}
+            - {value: BM, label: "10: Hochdruckbrücke Mitteleuropa"}
+            - {value: TM, label: "11: Tief Mitteleuropa"}
+            - {value: Na, label: "12: Nordlage, Mitteleuropa überwiegend antizyklonal"}
+            - {value: Nz, label: "13: Nordlage, Mitteleuropa überwiegend zyklonal"}
+            - {value: HNa, label: "14: Hoch Nordmeer-Island, Mitteleuropa überwiegend antizyklonal"}
+            - {value: HNz, label: "15: Hoch Nordmeer-Island, Mitteleuropa überwiegend zyklonal"}
+            - {value: HB, label: "16: Hoch Britische Inseln"}
+            - {value: TrM, label: "17: Trog Mitteleuropa"}
+            - {value: NEa, label: "18: Nordostlage, Mitteleuropa überwiegend antizyklonal"}
+            - {value: NEz, label: "19: Nordostlage, Mitteleuropa überwiegend zyklonal"}
+            - {value: HFa, label: "20: Hoch Fennoskandien, Mitteleuropa überwiegend antizyklonal"}
+            - {value: HFz, label: "21: Hoch Fennoskandien, Mitteleuropa überwiegend zyklonal"}
+            - {value: HNFa, label: "22: Hoch Nordmeer-Fennoskandien, Mitteleuropa überwiegend antizyklonal"}
+            - {value: HNFz, label: "23: Hoch Nordmeer-Fennoskandien, Mitteleuropa überwiegend zyklonal"}
+            - {value: SEa, label: "24: Südostlage, Mitteleuropa überwiegend antizyklonal"}
+            - {value: SEz, label: "25: Südostlage, Mitteleuropa überwiegend zyklonal"}
+            - {value: Sa, label: "26: Südlage, Mitteleuropa überwiegend antizyklonal"}
+            - {value: Sz, label: "27: Südlage, Mitteleuropa überwiegend zyklonal"}
+            - {value: TB, label: "28: Tief Britische Inseln"}
+            - {value: TrW, label: "29: Trog Westeuropa"}
+            - {value: U, label: "30: Übergangslage / Unbestimmt (printed Ü)"}
+        - name: grosswettertyp
+          type: string
+          # draft by Claude
+          description: >-
+            The Grosswettertyp, the group of the Grosswetterlage in DWD's count tables (fixed per
+            gwl).
+          categories:
+            - {value: W, label: "West (Wa, Wz, Ws, Ww)"}
+            - {value: SW, label: "Südwest (SWa, SWz)"}
+            - {value: NW, label: "Nordwest (NWa, NWz)"}
+            - {value: HM, label: "Hoch Mitteleuropa (HM, BM)"}
+            - {value: TM, label: "Tief Mitteleuropa (TM)"}
+            - {value: N, label: "Nord (Na, Nz, HNa, HNz, HB, TrM)"}
+            - {value: E, label: "Ost (NEa, NEz, HFa, HFz, HNFa, HNFz, SEa, SEz)"}
+            - {value: S, label: "Süd (Sa, Sz, TB, TrW)"}
+            - {value: U, label: transition day}
+        - name: circulation
+          type: string
+          # draft by Claude
+          description: >-
+            The circulation form of DWD's count tables (fixed per gwl): zonal (the W types),
+            mixed (SW, NW, HM, TM), meridional (N, E, S), or transition.
+          categories:
+            - {value: zonal, label: zonale Zirkulation}
+            - {value: mixed, label: gemischte Zirkulation}
+            - {value: meridional, label: meridionale Zirkulation}
+            - {value: transition, label: Übergangslage}
+        - name: cyclonality
+          type: string
+          # draft by Claude
+          description: >-
+            How DWD's count tables count the Grosswetterlage (column "GW zählt als"): a
+            (anticyclonic; also "H+a") or z (cyclonic; also "T+z"). Null for U.
+          categories:
+            - {value: a, label: anticyclonic}
+            - {value: z, label: cyclonic}
+        - name: issued
+          type: date
+          # draft by Claude
+          description: >-
+            The issue date printed on the PDF that gave this day ("Ausgabe"): when DWD published
+            this version. A re-issue gives the days of its month a new version, also when no type
+            changed.
+adele:
+  format_version: 2
+  refresh:
+    # A month appears about 33 days after its end, and DWD re-issues months up to years later
+    # (2025-05-03: every month from 2022-01). Each run reads every PDF that the year pages list
+    # (about 200, 90 MB, about 10 min on the Mac): once a week. Proposal by Claude.
+    every: P7D
+    lookback: P7300D  # every year page from 2010 (the first) until 2029
+    horizon: PT0S
+    timeout: PT30M
+  revisions: append-only
+  raw: keep  # DWD replaces a PDF in place and keeps no old version: each PDF that differs is kept (D33)
+  # drafts by Claude
+  warnings:
+    - >-
+      The type of a day is assigned after the fact, once a month: the PDF of a month comes a
+      median of 33 days after its end (2016-2026), and a re-issue can come years later. The type
+      was not known on that day. issued tells when DWD published the version that adele holds.
+    - >-
+      Hess and Brezowsky's types last at least three days by convention, but 20 of the 1,444
+      runs of a type other than U in 2010 to 2026-09 are shorter. Each of the 52 runs of U
+      (transition) lasts one day.
+    - >-
+      DWD's own count tables in the PDFs have wrong cells: the PDF of July 2013 prints the table
+      of 2014, December 2022 prints HNa 0 for 3 days, and April 2025 restates February 2025 with
+      HM 7 and HNFz 4 (8 and 5 in the day lists). The day lists are taken as correct.
+    - >-
+      The types describe the flow over Central Europe with Germany at its centre, not the
+      weather in Switzerland.
+  # D31: checks of checks.yaml as examples; chosen by Claude (2026-11-16)
+  examples:
+    - check: cyclonic_days_2016_06  # cyclonality counts H+a as a and T+z as z, as DWD does
+    - check: days_meridional_2025  # a year of DWD's dates, from the circulation form of each type

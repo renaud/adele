@@ -1,0 +1,350 @@
+# Published figures that this dataset must reproduce (skills/add-dataset, step 8). Collected and
+# checked 2026-11-16 by Claude with qa/tools/published_check_wp59.py, which writes this file; notes
+# and the figures left out: qa/published_figures_wp59.md.
+#
+# James and Ostermöller 2026 (EGUsphere preprint, doi:10.5194/egusphere-2026-3911), the authors of
+# GWL-REA at DWD: Table 1 gives the frequency of each class over 1940-2025 in percent with one
+# decimal (tolerance 0.05), section 2 the frequency of BMz in two periods and its days in two
+# summers (tolerance 0.5 for days). Summer: June to August. 1940-2025 is a closed period: a new
+# quarter does not change these figures, a revision of old days would.
+checks:
+- name: freq_1940_2025_wa
+  question: Share of the days of 1940-2025 with GWL Wa, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'Wa') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 4.5
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_wz
+  question: Share of the days of 1940-2025 with GWL Wz, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'Wz') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 9.5
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_ws
+  question: Share of the days of 1940-2025 with GWL Ws, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'Ws') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 2.0
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_ww
+  question: Share of the days of 1940-2025 with GWL Ww, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'Ww') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 3.3
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_swa
+  question: Share of the days of 1940-2025 with GWL SWa, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'SWa') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 5.7
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_swz
+  question: Share of the days of 1940-2025 with GWL SWz, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'SWz') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 4.3
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_nwa
+  question: Share of the days of 1940-2025 with GWL NWa, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'NWa') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 3.5
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_nwz
+  question: Share of the days of 1940-2025 with GWL NWz, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'NWz') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 5.7
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_hm
+  question: Share of the days of 1940-2025 with GWL HM, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'HM') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 3.7
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_bma
+  question: Share of the days of 1940-2025 with GWL BMa, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'BMa') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 7.4
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_bmz
+  question: Share of the days of 1940-2025 with GWL BMz, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'BMz') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 3.6
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_tm
+  question: Share of the days of 1940-2025 with GWL TM, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'TM') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 1.6
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_na
+  question: Share of the days of 1940-2025 with GWL Na, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'Na') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 1.6
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_nz
+  question: Share of the days of 1940-2025 with GWL Nz, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'Nz') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 1.7
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_hna
+  question: Share of the days of 1940-2025 with GWL HNa, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'HNa') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 2.1
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_hnz
+  question: Share of the days of 1940-2025 with GWL HNz, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'HNz') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 3.1
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_hb
+  question: Share of the days of 1940-2025 with GWL HB, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'HB') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 2.8
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_trm
+  question: Share of the days of 1940-2025 with GWL TrM, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'TrM') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 4.1
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_nea
+  question: Share of the days of 1940-2025 with GWL NEa, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'NEa') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 2.2
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_nez
+  question: Share of the days of 1940-2025 with GWL NEz, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'NEz') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 1.9
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_hfa
+  question: Share of the days of 1940-2025 with GWL HFa, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'HFa') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 2.8
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_hfz
+  question: Share of the days of 1940-2025 with GWL HFz, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'HFz') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 2.7
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_hnfa
+  question: Share of the days of 1940-2025 with GWL HNFa, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'HNFa') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 2.2
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_hnfz
+  question: Share of the days of 1940-2025 with GWL HNFz, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'HNFz') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 1.9
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_sea
+  question: Share of the days of 1940-2025 with GWL SEa, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'SEa') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 4.2
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_sez
+  question: Share of the days of 1940-2025 with GWL SEz, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'SEz') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 1.5
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_sa
+  question: Share of the days of 1940-2025 with GWL Sa, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'Sa') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 3.9
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_sz
+  question: Share of the days of 1940-2025 with GWL Sz, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'Sz') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 1.5
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_tb
+  question: Share of the days of 1940-2025 with GWL TB, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'TB') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 2.0
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_1940_2025_trw
+  question: Share of the days of 1940-2025 with GWL TrW, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'TrW') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1940-01-01' AND DATE '2025-12-31'
+  expected: 3.3
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    Table 1, column Freq.'
+- name: freq_bmz_1951_1987
+  question: Share of the days of 1951-1987 with GWL BMz, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'BMz') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1951-01-01' AND DATE '1987-12-31'
+  expected: 3.2
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    section 2, line 319'
+- name: freq_bmz_1988_2024
+  question: Share of the days of 1988-2024 with GWL BMz, %
+  sql: |
+    SELECT 100.0 * count(*) FILTER (WHERE gwl = 'BMz') / count(*)
+    FROM dwd_gwl_rea.types WHERE delivery_date BETWEEN DATE '1988-01-01' AND DATE '2024-12-31'
+  expected: 4.2
+  tolerance: 0.05
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    section 2, line 319'
+- name: bmz_days_summer_2024
+  question: Days of BMz in the summer (June to August) of 2024
+  sql: |
+    SELECT count(*) FROM dwd_gwl_rea.types WHERE gwl = 'BMz'
+      AND delivery_date BETWEEN DATE '2024-06-01' AND DATE '2024-08-31'
+  expected: 37
+  tolerance: 0.5
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    section 2, lines 320-321'
+- name: bmz_days_summer_2022
+  question: Days of BMz in the summer (June to August) of 2022
+  sql: |
+    SELECT count(*) FROM dwd_gwl_rea.types WHERE gwl = 'BMz'
+      AND delivery_date BETWEEN DATE '2022-06-01' AND DATE '2022-08-31'
+  expected: 27
+  tolerance: 0.5
+  source: 'James and Ostermöller 2026, GWL-REA: A highly optimized numerical method for classifying European
+    Grosswetterlagen based on circulation and air mass considerations, EGUsphere preprint, https://doi.org/10.5194/egusphere-2026-3911,
+    section 2, lines 320-321'

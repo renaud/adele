@@ -1,0 +1,157 @@
+# Published figures that this dataset must reproduce (skills/add-dataset, step 8). Collected and
+# checked 2026-11-16 by Claude with qa/tools/published_check_wp59.py, which writes this file; notes
+# and the figures left out: qa/published_figures_wp59.md.
+#
+# The authors' counts in the headers of wr_data/WR_lifecycle_information_<regime>.txt of V1.3:
+# "clsfd EOF" (6-hourly steps of the clustering period per EOF cluster, of 59,860) and "total mxI"
+# (3-hourly steps per regime of the largest index, of 223,472 = 1950-01-11 00 to 2026-07-04 21 UTC).
+# The second count is bound to V1.3's period, so a later release leaves it as it is unless it
+# changes old steps. Counts of steps: tolerance 0.5.
+checks:
+- name: eof_steps_at
+  question: 6-hourly steps of the EOF clustering (1979-01-11 to 2019-12-31) in the cluster AT
+  sql: |
+    SELECT count(*) FROM grams_weather_regimes.regimes
+    WHERE regime_eof = 'AT'
+  expected: 7958
+  tolerance: 0.5
+  source: 'Grams, Year-round North Atlantic-European Weather Regimes in ERA5 reanalysis, V1.3, Zenodo
+    https://doi.org/10.5281/zenodo.21468336, wr_data/WR_lifecycle_information_AT.txt, header ''clsfd EOF
+    : 7958/59860'''
+- name: eof_steps_zo
+  question: 6-hourly steps of the EOF clustering (1979-01-11 to 2019-12-31) in the cluster ZO
+  sql: |
+    SELECT count(*) FROM grams_weather_regimes.regimes
+    WHERE regime_eof = 'ZO'
+  expected: 9818
+  tolerance: 0.5
+  source: 'Grams, Year-round North Atlantic-European Weather Regimes in ERA5 reanalysis, V1.3, Zenodo
+    https://doi.org/10.5281/zenodo.21468336, wr_data/WR_lifecycle_information_ZO.txt, header ''clsfd EOF
+    : 9818/59860'''
+- name: eof_steps_sctr
+  question: 6-hourly steps of the EOF clustering (1979-01-11 to 2019-12-31) in the cluster ScTr
+  sql: |
+    SELECT count(*) FROM grams_weather_regimes.regimes
+    WHERE regime_eof = 'ScTr'
+  expected: 8463
+  tolerance: 0.5
+  source: 'Grams, Year-round North Atlantic-European Weather Regimes in ERA5 reanalysis, V1.3, Zenodo
+    https://doi.org/10.5281/zenodo.21468336, wr_data/WR_lifecycle_information_ScTr.txt, header ''clsfd
+    EOF : 8463/59860'''
+- name: eof_steps_ar
+  question: 6-hourly steps of the EOF clustering (1979-01-11 to 2019-12-31) in the cluster AR
+  sql: |
+    SELECT count(*) FROM grams_weather_regimes.regimes
+    WHERE regime_eof = 'AR'
+  expected: 8062
+  tolerance: 0.5
+  source: 'Grams, Year-round North Atlantic-European Weather Regimes in ERA5 reanalysis, V1.3, Zenodo
+    https://doi.org/10.5281/zenodo.21468336, wr_data/WR_lifecycle_information_AR.txt, header ''clsfd EOF
+    : 8062/59860'''
+- name: eof_steps_eubl
+  question: 6-hourly steps of the EOF clustering (1979-01-11 to 2019-12-31) in the cluster EuBL
+  sql: |
+    SELECT count(*) FROM grams_weather_regimes.regimes
+    WHERE regime_eof = 'EuBL'
+  expected: 8191
+  tolerance: 0.5
+  source: 'Grams, Year-round North Atlantic-European Weather Regimes in ERA5 reanalysis, V1.3, Zenodo
+    https://doi.org/10.5281/zenodo.21468336, wr_data/WR_lifecycle_information_EuBL.txt, header ''clsfd
+    EOF : 8191/59860'''
+- name: eof_steps_scbl
+  question: 6-hourly steps of the EOF clustering (1979-01-11 to 2019-12-31) in the cluster ScBL
+  sql: |
+    SELECT count(*) FROM grams_weather_regimes.regimes
+    WHERE regime_eof = 'ScBL'
+  expected: 8749
+  tolerance: 0.5
+  source: 'Grams, Year-round North Atlantic-European Weather Regimes in ERA5 reanalysis, V1.3, Zenodo
+    https://doi.org/10.5281/zenodo.21468336, wr_data/WR_lifecycle_information_ScBL.txt, header ''clsfd
+    EOF : 8749/59860'''
+- name: eof_steps_gl
+  question: 6-hourly steps of the EOF clustering (1979-01-11 to 2019-12-31) in the cluster GL
+  sql: |
+    SELECT count(*) FROM grams_weather_regimes.regimes
+    WHERE regime_eof = 'GL'
+  expected: 8619
+  tolerance: 0.5
+  source: 'Grams, Year-round North Atlantic-European Weather Regimes in ERA5 reanalysis, V1.3, Zenodo
+    https://doi.org/10.5281/zenodo.21468336, wr_data/WR_lifecycle_information_GL.txt, header ''clsfd EOF
+    : 8619/59860'''
+- name: max_index_steps_at_v13
+  question: 3-hourly steps from 1950-01-11 00 to 2026-07-04 21 UTC whose largest index is AT
+  sql: |
+    SELECT count(*) FROM grams_weather_regimes.regimes
+    WHERE regime_max_index = 'AT'
+      AND valid_at < TIMESTAMPTZ '2026-07-05 00:00:00+00'
+  expected: 32251
+  tolerance: 0.5
+  source: 'Grams, Year-round North Atlantic-European Weather Regimes in ERA5 reanalysis, V1.3, Zenodo
+    https://doi.org/10.5281/zenodo.21468336, wr_data/WR_lifecycle_information_AT.txt, header ''total mxI
+    : 32251/223472'''
+- name: max_index_steps_zo_v13
+  question: 3-hourly steps from 1950-01-11 00 to 2026-07-04 21 UTC whose largest index is ZO
+  sql: |
+    SELECT count(*) FROM grams_weather_regimes.regimes
+    WHERE regime_max_index = 'ZO'
+      AND valid_at < TIMESTAMPTZ '2026-07-05 00:00:00+00'
+  expected: 29872
+  tolerance: 0.5
+  source: 'Grams, Year-round North Atlantic-European Weather Regimes in ERA5 reanalysis, V1.3, Zenodo
+    https://doi.org/10.5281/zenodo.21468336, wr_data/WR_lifecycle_information_ZO.txt, header ''total mxI
+    : 29872/223472'''
+- name: max_index_steps_sctr_v13
+  question: 3-hourly steps from 1950-01-11 00 to 2026-07-04 21 UTC whose largest index is ScTr
+  sql: |
+    SELECT count(*) FROM grams_weather_regimes.regimes
+    WHERE regime_max_index = 'ScTr'
+      AND valid_at < TIMESTAMPTZ '2026-07-05 00:00:00+00'
+  expected: 35676
+  tolerance: 0.5
+  source: 'Grams, Year-round North Atlantic-European Weather Regimes in ERA5 reanalysis, V1.3, Zenodo
+    https://doi.org/10.5281/zenodo.21468336, wr_data/WR_lifecycle_information_ScTr.txt, header ''total
+    mxI : 35676/223472'''
+- name: max_index_steps_ar_v13
+  question: 3-hourly steps from 1950-01-11 00 to 2026-07-04 21 UTC whose largest index is AR
+  sql: |
+    SELECT count(*) FROM grams_weather_regimes.regimes
+    WHERE regime_max_index = 'AR'
+      AND valid_at < TIMESTAMPTZ '2026-07-05 00:00:00+00'
+  expected: 30904
+  tolerance: 0.5
+  source: 'Grams, Year-round North Atlantic-European Weather Regimes in ERA5 reanalysis, V1.3, Zenodo
+    https://doi.org/10.5281/zenodo.21468336, wr_data/WR_lifecycle_information_AR.txt, header ''total mxI
+    : 30904/223472'''
+- name: max_index_steps_eubl_v13
+  question: 3-hourly steps from 1950-01-11 00 to 2026-07-04 21 UTC whose largest index is EuBL
+  sql: |
+    SELECT count(*) FROM grams_weather_regimes.regimes
+    WHERE regime_max_index = 'EuBL'
+      AND valid_at < TIMESTAMPTZ '2026-07-05 00:00:00+00'
+  expected: 32373
+  tolerance: 0.5
+  source: 'Grams, Year-round North Atlantic-European Weather Regimes in ERA5 reanalysis, V1.3, Zenodo
+    https://doi.org/10.5281/zenodo.21468336, wr_data/WR_lifecycle_information_EuBL.txt, header ''total
+    mxI : 32373/223472'''
+- name: max_index_steps_scbl_v13
+  question: 3-hourly steps from 1950-01-11 00 to 2026-07-04 21 UTC whose largest index is ScBL
+  sql: |
+    SELECT count(*) FROM grams_weather_regimes.regimes
+    WHERE regime_max_index = 'ScBL'
+      AND valid_at < TIMESTAMPTZ '2026-07-05 00:00:00+00'
+  expected: 32381
+  tolerance: 0.5
+  source: 'Grams, Year-round North Atlantic-European Weather Regimes in ERA5 reanalysis, V1.3, Zenodo
+    https://doi.org/10.5281/zenodo.21468336, wr_data/WR_lifecycle_information_ScBL.txt, header ''total
+    mxI : 32381/223472'''
+- name: max_index_steps_gl_v13
+  question: 3-hourly steps from 1950-01-11 00 to 2026-07-04 21 UTC whose largest index is GL
+  sql: |
+    SELECT count(*) FROM grams_weather_regimes.regimes
+    WHERE regime_max_index = 'GL'
+      AND valid_at < TIMESTAMPTZ '2026-07-05 00:00:00+00'
+  expected: 30015
+  tolerance: 0.5
+  source: 'Grams, Year-round North Atlantic-European Weather Regimes in ERA5 reanalysis, V1.3, Zenodo
+    https://doi.org/10.5281/zenodo.21468336, wr_data/WR_lifecycle_information_GL.txt, header ''total mxI
+    : 30015/223472'''

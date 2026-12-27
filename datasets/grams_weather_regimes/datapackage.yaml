@@ -1,0 +1,113 @@
+# Definitions (titles, descriptions, labels, warnings) are Renaud's (skills/add-dataset).
+# WP5.9, 2026-11-16: every definition below is a draft by Claude until he changes or confirms it.
+# Structure (keys, types, refresh) by Claude. Sources of the facts: the docstring of fetch.py,
+# the Readme of the data package (V1.3, 20 July 2026) and
+# swissgrid_project/data/weather_types/README.md.
+name: grams_weather_regimes
+title: Seven year-round North Atlantic-European weather regimes every 3 hours, ERA5 (Grams)  # draft by Claude
+# draft by Claude
+description: >-
+  The weather regime over the North Atlantic and Europe every 3 hours from 1950-01-11, after
+  the definition of Grams et al. (2017) updated to the ERA5 reanalysis (Hauser et al. 2024;
+  Grams 2026): seven regimes (Atlantic trough, zonal, Scandinavian trough, Atlantic ridge,
+  European blocking, Scandinavian blocking, Greenland blocking) or no regime, from the
+  500 hPa geopotential filtered to periods above 10 days, and the seven regime indices. The
+  authors publish a new release on Zenodo at least once a year; adele follows the latest.
+licenses:
+  - name: CC-BY-4.0
+    path: https://creativecommons.org/licenses/by/4.0/
+    title: >-
+      Creative Commons Attribution 4.0 International License (Zenodo, doi:10.5281/zenodo.17080145).
+      The authors ask to cite Grams et al. 2017 (doi:10.1038/nclimate3338), Hauser et al. 2024
+      (doi:10.5194/wcd-5-633-2024) and Grams 2026 (doi:10.5194/egusphere-2025-6385).
+resources:
+  - name: regimes
+    description: One row per 3-hourly step.  # draft by Claude
+    schema:
+      primaryKey: [valid_at]
+      fields:
+        - name: valid_at
+          type: datetime
+          # draft by Claude
+          description: >-
+            The instant of the step, UTC: 00, 03, ..., 21 UTC. A value at an instant of the
+            filtered flow, not a mean over 3 hours.
+        - name: regime
+          type: string
+          # draft by Claude
+          description: >-
+            The regime of the step after the life-cycle definition, or "no" when no regime life
+            cycle is active (32 % of the steps of 1950 to 2026-07, 30 % of 1979-2019). The column
+            that the authors say to use for most purposes ("LC attribution").
+          # labels: the authors' long names (Readme); order as in the data files
+          categories: &regimes
+            - {value: AT, label: Atlantic trough}
+            - {value: ZO, label: Zonal}
+            - {value: ScTr, label: Scandinavian trough}
+            - {value: AR, label: Atlantic ridge}
+            - {value: EuBL, label: European blocking}
+            - {value: ScBL, label: Scandinavian blocking}
+            - {value: GL, label: Greenland blocking}
+            - {value: "no", label: No regime}  # quoted: YAML reads no as false
+        - name: regime_max_index
+          type: string
+          # draft by Claude
+          description: >-
+            The regime whose index (iwr_*) is the largest at this step, without the life-cycle
+            conditions; never "no".
+          categories: *regimes
+        - name: regime_eof
+          type: string
+          # draft by Claude
+          description: >-
+            The cluster of the step in the EOF clustering that defined the regimes. Only at 00,
+            06, 12 and 18 UTC from 1979-01-11 to 2019-12-31 (the clustering period); null
+            elsewhere (the source writes 0 there, which is not "no regime"). Never "no".
+          categories: *regimes
+        - {name: iwr_at, type: number, unit: "1 (standardised)", description: "Index of the Atlantic trough regime: the projection of the filtered 500 hPa geopotential anomaly on the regime pattern, standardised with its mean and standard deviation over 1979-2019 (Michel and Rivière 2011)."}  # draft by Claude
+        - {name: iwr_zo, type: number, unit: "1 (standardised)", description: "Index of the zonal regime, as iwr_at."}  # draft by Claude
+        - {name: iwr_sctr, type: number, unit: "1 (standardised)", description: "Index of the Scandinavian trough regime, as iwr_at."}  # draft by Claude
+        - {name: iwr_ar, type: number, unit: "1 (standardised)", description: "Index of the Atlantic ridge regime, as iwr_at."}  # draft by Claude
+        - {name: iwr_eubl, type: number, unit: "1 (standardised)", description: "Index of the European blocking regime, as iwr_at."}  # draft by Claude
+        - {name: iwr_scbl, type: number, unit: "1 (standardised)", description: "Index of the Scandinavian blocking regime, as iwr_at."}  # draft by Claude
+        - {name: iwr_gl, type: number, unit: "1 (standardised)", description: "Index of the Greenland blocking regime, as iwr_at."}  # draft by Claude
+adele:
+  format_version: 1
+  refresh:
+    # A release comes at least once a year and the zip is 32 MB: one download a week. Proposal
+    # by Claude.
+    every: P7D
+    # The zip holds the whole series from 1950: a lookback that covers it keeps a change anywhere
+    # (the Readme promises backward compatibility; adele would show a break). Proposal by Claude.
+    lookback: P30000D
+    horizon: PT0S
+    timeout: PT10M
+  revisions: append-only
+  # drafts by Claude
+  warnings:
+    - >-
+      The regimes come from the 500 hPa geopotential filtered with a 10-day low-pass filter, and
+      a life cycle counts only once it has lasted: the regime of a step depends on the days
+      after it, so it was not known at that time. For a forecast or a backtest, use only steps
+      older than the release that holds them.
+    - >-
+      The last days of a release are provisional: from V1.1 to V1.3 the regime changed on 29
+      steps, all in the last 3.6 days of V1.1. The indices and the two other attributions did
+      not change.
+    - >-
+      The authors release about once or twice a year, so the series ends months before today
+      (V1.3 of 2026-07-20 ends on 2026-07-04 21 UTC).
+    - >-
+      The regimes describe the flow over the North Atlantic and Europe, not the weather in
+      Switzerland. "no" in regime is a state of its own (no life cycle active), counted in
+      frequencies; it is not a missing value.
+  # D31: a check as an example, and a question with SQL by Claude (2026-11-16, result not yet
+  # confirmed by Renaud)
+  examples:
+    - check: eof_steps_at  # regime_eof exists only at 00/06/12/18 UTC of 1979-01-11 to 2019-12-31
+    - question: Share of the 3-hourly steps of 1979-2019 in each regime, "no regime" included?
+      sql: |
+        SELECT regime, round(100.0 * count(*) / sum(count(*)) OVER (), 1) AS pct_of_steps
+        FROM grams_weather_regimes.regimes
+        WHERE valid_at >= '1979-01-01' AND valid_at < '2020-01-01'
+        GROUP BY 1 ORDER BY 2 DESC

@@ -1,0 +1,617 @@
+# Published figures that this dataset must reproduce (skills/add-dataset, step 8). Collected and
+# checked 2026-11-16 by Claude with qa/tools/published_check_wp59.py, which writes this file; notes
+# and the figures left out: qa/published_figures_wp59.md.
+#
+# DWD's own count tables: the column "Jahr" of the December PDF of each year 2010-2025 gives the
+# days of the year per circulation form. They come from the same PDFs as the days, so they test
+# the reading of the day lists and the mapping of each type to its form, not the classification.
+# wetterdienst.de (2016) counted the days of June and July 2016 in the subjective classification.
+# Counts of days: tolerance 0.5. Years and months are DWD's dates (delivery_date).
+checks:
+- name: days_zonal_2010
+  question: Days of 2010 (calendar year, DWD's dates) with circulation form zonal
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'zonal' AND year(delivery_date) = 2010
+  expected: 69
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2010 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'zonale Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2010/gwl_dezember.pdf
+- name: days_mixed_2010
+  question: Days of 2010 (calendar year, DWD's dates) with circulation form mixed
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'mixed' AND year(delivery_date) = 2010
+  expected: 112
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2010 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'gemischte Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2010/gwl_dezember.pdf
+- name: days_meridional_2010
+  question: Days of 2010 (calendar year, DWD's dates) with circulation form meridional
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'meridional' AND year(delivery_date) = 2010
+  expected: 176
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2010 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'meridiane Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2010/gwl_dezember.pdf
+- name: days_transition_2010
+  question: Days of 2010 (calendar year, DWD's dates) with circulation form transition
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'transition' AND year(delivery_date) = 2010
+  expected: 8
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2010 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'Übergangslage (Tage)', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2010/gwl_dezember.pdf
+- name: days_zonal_2011
+  question: Days of 2011 (calendar year, DWD's dates) with circulation form zonal
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'zonal' AND year(delivery_date) = 2011
+  expected: 94
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2011 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'zonale Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2011/gwl_dezember.pdf
+- name: days_mixed_2011
+  question: Days of 2011 (calendar year, DWD's dates) with circulation form mixed
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'mixed' AND year(delivery_date) = 2011
+  expected: 126
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2011 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'gemischte Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2011/gwl_dezember.pdf
+- name: days_meridional_2011
+  question: Days of 2011 (calendar year, DWD's dates) with circulation form meridional
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'meridional' AND year(delivery_date) = 2011
+  expected: 138
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2011 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'meridiane Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2011/gwl_dezember.pdf
+- name: days_transition_2011
+  question: Days of 2011 (calendar year, DWD's dates) with circulation form transition
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'transition' AND year(delivery_date) = 2011
+  expected: 7
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2011 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'Übergangslage (Tage)', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2011/gwl_dezember.pdf
+- name: days_zonal_2012
+  question: Days of 2012 (calendar year, DWD's dates) with circulation form zonal
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'zonal' AND year(delivery_date) = 2012
+  expected: 87
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2012 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'zonale Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2012/gwl_dezember.pdf
+- name: days_mixed_2012
+  question: Days of 2012 (calendar year, DWD's dates) with circulation form mixed
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'mixed' AND year(delivery_date) = 2012
+  expected: 128
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2012 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'gemischte Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2012/gwl_dezember.pdf
+- name: days_meridional_2012
+  question: Days of 2012 (calendar year, DWD's dates) with circulation form meridional
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'meridional' AND year(delivery_date) = 2012
+  expected: 145
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2012 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'meridiane Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2012/gwl_dezember.pdf
+- name: days_transition_2012
+  question: Days of 2012 (calendar year, DWD's dates) with circulation form transition
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'transition' AND year(delivery_date) = 2012
+  expected: 6
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2012 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'Übergangslage (Tage)', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2012/gwl_dezember.pdf
+- name: days_zonal_2013
+  question: Days of 2013 (calendar year, DWD's dates) with circulation form zonal
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'zonal' AND year(delivery_date) = 2013
+  expected: 51
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2013 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'zonale Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2013/gwl_dezember.pdf
+- name: days_mixed_2013
+  question: Days of 2013 (calendar year, DWD's dates) with circulation form mixed
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'mixed' AND year(delivery_date) = 2013
+  expected: 130
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2013 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'gemischte Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2013/gwl_dezember.pdf
+- name: days_meridional_2013
+  question: Days of 2013 (calendar year, DWD's dates) with circulation form meridional
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'meridional' AND year(delivery_date) = 2013
+  expected: 181
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2013 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'meridiane Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2013/gwl_dezember.pdf
+- name: days_transition_2013
+  question: Days of 2013 (calendar year, DWD's dates) with circulation form transition
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'transition' AND year(delivery_date) = 2013
+  expected: 3
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2013 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'Übergangslage (Tage)', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2013/gwl_dezember.pdf
+- name: days_zonal_2014
+  question: Days of 2014 (calendar year, DWD's dates) with circulation form zonal
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'zonal' AND year(delivery_date) = 2014
+  expected: 55
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2014 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'zonale Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2014/gwl_dezember.pdf
+- name: days_mixed_2014
+  question: Days of 2014 (calendar year, DWD's dates) with circulation form mixed
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'mixed' AND year(delivery_date) = 2014
+  expected: 117
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2014 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'gemischte Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2014/gwl_dezember.pdf
+- name: days_meridional_2014
+  question: Days of 2014 (calendar year, DWD's dates) with circulation form meridional
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'meridional' AND year(delivery_date) = 2014
+  expected: 193
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2014 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'meridiane Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2014/gwl_dezember.pdf
+- name: days_transition_2014
+  question: Days of 2014 (calendar year, DWD's dates) with circulation form transition
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'transition' AND year(delivery_date) = 2014
+  expected: 0
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2014 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'Übergangslage (Tage)', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2014/gwl_dezember.pdf
+- name: days_zonal_2015
+  question: Days of 2015 (calendar year, DWD's dates) with circulation form zonal
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'zonal' AND year(delivery_date) = 2015
+  expected: 102
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2015 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'zonale Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2015/gwl_dezember.pdf
+- name: days_mixed_2015
+  question: Days of 2015 (calendar year, DWD's dates) with circulation form mixed
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'mixed' AND year(delivery_date) = 2015
+  expected: 108
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2015 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'gemischte Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2015/gwl_dezember.pdf
+- name: days_meridional_2015
+  question: Days of 2015 (calendar year, DWD's dates) with circulation form meridional
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'meridional' AND year(delivery_date) = 2015
+  expected: 155
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2015 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'meridiane Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2015/gwl_dezember.pdf
+- name: days_transition_2015
+  question: Days of 2015 (calendar year, DWD's dates) with circulation form transition
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'transition' AND year(delivery_date) = 2015
+  expected: 0
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2015 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'Übergangslage (Tage)', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2015/gwl_dezember.pdf
+- name: days_zonal_2016
+  question: Days of 2016 (calendar year, DWD's dates) with circulation form zonal
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'zonal' AND year(delivery_date) = 2016
+  expected: 103
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2016 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'zonale Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2016/gwl_dezember.pdf
+- name: days_mixed_2016
+  question: Days of 2016 (calendar year, DWD's dates) with circulation form mixed
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'mixed' AND year(delivery_date) = 2016
+  expected: 113
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2016 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'gemischte Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2016/gwl_dezember.pdf
+- name: days_meridional_2016
+  question: Days of 2016 (calendar year, DWD's dates) with circulation form meridional
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'meridional' AND year(delivery_date) = 2016
+  expected: 150
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2016 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'meridiane Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2016/gwl_dezember.pdf
+- name: days_transition_2016
+  question: Days of 2016 (calendar year, DWD's dates) with circulation form transition
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'transition' AND year(delivery_date) = 2016
+  expected: 0
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2016 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'Übergangslage (Tage)', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2016/gwl_dezember.pdf
+- name: days_zonal_2017
+  question: Days of 2017 (calendar year, DWD's dates) with circulation form zonal
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'zonal' AND year(delivery_date) = 2017
+  expected: 84
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2017 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'zonale Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2017/gwl_dezember.pdf
+- name: days_mixed_2017
+  question: Days of 2017 (calendar year, DWD's dates) with circulation form mixed
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'mixed' AND year(delivery_date) = 2017
+  expected: 142
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2017 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'gemischte Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2017/gwl_dezember.pdf
+- name: days_meridional_2017
+  question: Days of 2017 (calendar year, DWD's dates) with circulation form meridional
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'meridional' AND year(delivery_date) = 2017
+  expected: 139
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2017 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'meridiane Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2017/gwl_dezember.pdf
+- name: days_transition_2017
+  question: Days of 2017 (calendar year, DWD's dates) with circulation form transition
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'transition' AND year(delivery_date) = 2017
+  expected: 0
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2017 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'Übergangslage (Tage)', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2017/gwl_dezember.pdf
+- name: days_zonal_2018
+  question: Days of 2018 (calendar year, DWD's dates) with circulation form zonal
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'zonal' AND year(delivery_date) = 2018
+  expected: 89
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2018 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'zonale Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2018/gwl_dezember.pdf
+- name: days_mixed_2018
+  question: Days of 2018 (calendar year, DWD's dates) with circulation form mixed
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'mixed' AND year(delivery_date) = 2018
+  expected: 109
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2018 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'gemischte Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2018/gwl_dezember.pdf
+- name: days_meridional_2018
+  question: Days of 2018 (calendar year, DWD's dates) with circulation form meridional
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'meridional' AND year(delivery_date) = 2018
+  expected: 167
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2018 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'meridiane Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2018/gwl_dezember.pdf
+- name: days_transition_2018
+  question: Days of 2018 (calendar year, DWD's dates) with circulation form transition
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'transition' AND year(delivery_date) = 2018
+  expected: 0
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2018 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'Übergangslage (Tage)', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2018/gwl_dezember.pdf
+- name: days_zonal_2019
+  question: Days of 2019 (calendar year, DWD's dates) with circulation form zonal
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'zonal' AND year(delivery_date) = 2019
+  expected: 60
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2019 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'zonale Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2019/gwl_dezember.pdf
+- name: days_mixed_2019
+  question: Days of 2019 (calendar year, DWD's dates) with circulation form mixed
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'mixed' AND year(delivery_date) = 2019
+  expected: 143
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2019 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'gemischte Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2019/gwl_dezember.pdf
+- name: days_meridional_2019
+  question: Days of 2019 (calendar year, DWD's dates) with circulation form meridional
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'meridional' AND year(delivery_date) = 2019
+  expected: 160
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2019 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'meridiane Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2019/gwl_dezember.pdf
+- name: days_transition_2019
+  question: Days of 2019 (calendar year, DWD's dates) with circulation form transition
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'transition' AND year(delivery_date) = 2019
+  expected: 2
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2019 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'Übergangslage (Tage)', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2019/gwl_dezember.pdf
+- name: days_zonal_2020
+  question: Days of 2020 (calendar year, DWD's dates) with circulation form zonal
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'zonal' AND year(delivery_date) = 2020
+  expected: 85
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2020 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'zonale Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2020/gwl_dezember.pdf
+- name: days_mixed_2020
+  question: Days of 2020 (calendar year, DWD's dates) with circulation form mixed
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'mixed' AND year(delivery_date) = 2020
+  expected: 134
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2020 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'gemischte Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2020/gwl_dezember.pdf
+- name: days_meridional_2020
+  question: Days of 2020 (calendar year, DWD's dates) with circulation form meridional
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'meridional' AND year(delivery_date) = 2020
+  expected: 145
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2020 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'meridiane Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2020/gwl_dezember.pdf
+- name: days_transition_2020
+  question: Days of 2020 (calendar year, DWD's dates) with circulation form transition
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'transition' AND year(delivery_date) = 2020
+  expected: 2
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2020 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'Übergangslage (Tage)', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2020/gwl_dezember.pdf
+- name: days_zonal_2021
+  question: Days of 2021 (calendar year, DWD's dates) with circulation form zonal
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'zonal' AND year(delivery_date) = 2021
+  expected: 61
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2021 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'zonale Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2021/gwl_dezember.pdf
+- name: days_mixed_2021
+  question: Days of 2021 (calendar year, DWD's dates) with circulation form mixed
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'mixed' AND year(delivery_date) = 2021
+  expected: 124
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2021 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'gemischte Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2021/gwl_dezember.pdf
+- name: days_meridional_2021
+  question: Days of 2021 (calendar year, DWD's dates) with circulation form meridional
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'meridional' AND year(delivery_date) = 2021
+  expected: 176
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2021 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'meridiane Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2021/gwl_dezember.pdf
+- name: days_transition_2021
+  question: Days of 2021 (calendar year, DWD's dates) with circulation form transition
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'transition' AND year(delivery_date) = 2021
+  expected: 4
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2021 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'Übergangslage (Tage)', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2021/gwl_dezember.pdf
+- name: days_zonal_2022
+  question: Days of 2022 (calendar year, DWD's dates) with circulation form zonal
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'zonal' AND year(delivery_date) = 2022
+  expected: 53
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2022 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'zonale Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2022/gwl_dezember.pdf
+- name: days_mixed_2022
+  question: Days of 2022 (calendar year, DWD's dates) with circulation form mixed
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'mixed' AND year(delivery_date) = 2022
+  expected: 145
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2022 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'gemischte Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2022/gwl_dezember.pdf
+- name: days_transition_2022
+  question: Days of 2022 (calendar year, DWD's dates) with circulation form transition
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'transition' AND year(delivery_date) = 2022
+  expected: 3
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2022 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'Übergangslage (Tage)', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2022/gwl_dezember.pdf
+- name: days_zonal_2023
+  question: Days of 2023 (calendar year, DWD's dates) with circulation form zonal
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'zonal' AND year(delivery_date) = 2023
+  expected: 107
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2023 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'zonale Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2023/gwl_dezember.pdf
+- name: days_mixed_2023
+  question: Days of 2023 (calendar year, DWD's dates) with circulation form mixed
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'mixed' AND year(delivery_date) = 2023
+  expected: 112
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2023 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'gemischte Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2023/gwl_dezember.pdf
+- name: days_meridional_2023
+  question: Days of 2023 (calendar year, DWD's dates) with circulation form meridional
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'meridional' AND year(delivery_date) = 2023
+  expected: 142
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2023 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'meridiane Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2023/gwl_dezember.pdf
+- name: days_transition_2023
+  question: Days of 2023 (calendar year, DWD's dates) with circulation form transition
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'transition' AND year(delivery_date) = 2023
+  expected: 4
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2023 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'Übergangslage (Tage)', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2023/gwl_dezember.pdf
+- name: days_zonal_2024
+  question: Days of 2024 (calendar year, DWD's dates) with circulation form zonal
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'zonal' AND year(delivery_date) = 2024
+  expected: 66
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2024 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'zonale Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2024/gwl_dezember.pdf
+- name: days_mixed_2024
+  question: Days of 2024 (calendar year, DWD's dates) with circulation form mixed
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'mixed' AND year(delivery_date) = 2024
+  expected: 147
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2024 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'gemischte Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2024/gwl_dezember.pdf
+- name: days_meridional_2024
+  question: Days of 2024 (calendar year, DWD's dates) with circulation form meridional
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'meridional' AND year(delivery_date) = 2024
+  expected: 145
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2024 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'meridiane Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2024/gwl_dezember.pdf
+- name: days_transition_2024
+  question: Days of 2024 (calendar year, DWD's dates) with circulation form transition
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'transition' AND year(delivery_date) = 2024
+  expected: 8
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2024 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'Übergangslage (Tage)', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2024/gwl_dezember.pdf
+- name: days_zonal_2025
+  question: Days of 2025 (calendar year, DWD's dates) with circulation form zonal
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'zonal' AND year(delivery_date) = 2025
+  expected: 36
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2025 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'zonale Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2025/gwl_dezember.pdf
+- name: days_mixed_2025
+  question: Days of 2025 (calendar year, DWD's dates) with circulation form mixed
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'mixed' AND year(delivery_date) = 2025
+  expected: 143
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2025 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'gemischte Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2025/gwl_dezember.pdf
+- name: days_meridional_2025
+  question: Days of 2025 (calendar year, DWD's dates) with circulation form meridional
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'meridional' AND year(delivery_date) = 2025
+  expected: 183
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2025 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'meridiane Zirkulation', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2025/gwl_dezember.pdf
+- name: days_transition_2025
+  question: Days of 2025 (calendar year, DWD's dates) with circulation form transition
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'transition' AND year(delivery_date) = 2025
+  expected: 3
+  tolerance: 0.5
+  source: DWD, Großwetterlage Dezember 2025 (PDF of the Vorhersage- und Beratungszentrale), count table,
+    row 'Übergangslage (Tage)', column 'Jahr', https://www.dwd.de/DE/leistungen/grosswetterlage/2025/gwl_dezember.pdf
+- name: cyclonic_days_2016_06
+  question: Days of June 2016 with a cyclonic (cyclonality z) Grosswetterlage
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE cyclonality = 'z' AND delivery_date >= DATE '2016-06-01'
+      AND delivery_date < DATE '2016-07-01'
+  expected: 27
+  tolerance: 0.5
+  source: wetterdienst.de, Thema des Tages, 'Wetterlagenklassifikation - ein anderer Blick auf den bisherigen
+    Sommer', 2016-08-08 (Lars Kirchhübel, DWD Offenbach), https://www.wetterdienst.de/Deutschlandwetter/Thema_des_Tages/2290/wetterlagenklassifikation-ein-anderer-blick-auf-den-bisherigen-sommer
+- name: cyclonic_days_2016_07
+  question: Days of July 2016 with a cyclonic (cyclonality z) Grosswetterlage
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE cyclonality = 'z' AND delivery_date >= DATE '2016-07-01'
+      AND delivery_date < DATE '2016-08-01'
+  expected: 21
+  tolerance: 0.5
+  source: wetterdienst.de, Thema des Tages, 'Wetterlagenklassifikation - ein anderer Blick auf den bisherigen
+    Sommer', 2016-08-08 (Lars Kirchhübel, DWD Offenbach), https://www.wetterdienst.de/Deutschlandwetter/Thema_des_Tages/2290/wetterlagenklassifikation-ein-anderer-blick-auf-den-bisherigen-sommer
+- name: meridional_days_2016_06
+  question: Days of June 2016 with a meridional circulation Grosswetterlage
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'meridional' AND delivery_date >= DATE '2016-06-01'
+      AND delivery_date < DATE '2016-07-01'
+  expected: 19
+  tolerance: 0.5
+  source: wetterdienst.de, Thema des Tages, 'Wetterlagenklassifikation - ein anderer Blick auf den bisherigen
+    Sommer', 2016-08-08 (Lars Kirchhübel, DWD Offenbach), https://www.wetterdienst.de/Deutschlandwetter/Thema_des_Tages/2290/wetterlagenklassifikation-ein-anderer-blick-auf-den-bisherigen-sommer
+- name: meridional_days_2016_07
+  question: Days of July 2016 with a meridional circulation Grosswetterlage
+  sql: |
+    SELECT count(*) FROM dwd_gwl_hess_brezowsky.types
+    WHERE circulation = 'meridional' AND delivery_date >= DATE '2016-07-01'
+      AND delivery_date < DATE '2016-08-01'
+  expected: 13
+  tolerance: 0.5
+  source: wetterdienst.de, Thema des Tages, 'Wetterlagenklassifikation - ein anderer Blick auf den bisherigen
+    Sommer', 2016-08-08 (Lars Kirchhübel, DWD Offenbach), https://www.wetterdienst.de/Deutschlandwetter/Thema_des_Tages/2290/wetterlagenklassifikation-ein-anderer-blick-auf-den-bisherigen-sommer
