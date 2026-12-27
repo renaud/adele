@@ -17,7 +17,7 @@ import uvicorn
 
 import adele
 from adele import _api
-from adele_server import checks, engine
+from adele_server import checks, engine, storage
 from adele_server import config as config_mod
 from adele_server.app import create_app
 from adele_server.config import QueryLimits
@@ -85,6 +85,50 @@ def test_the_checks_after_a_fetch_get_their_own_limits(env, monkeypatch):
     day = dt.datetime(2026, 1, 1, tzinfo=dt.timezone.utc)
     ingest.fetch_window(cfg, catalog, catalog["test_prices"], day, day + dt.timedelta(days=1))
     assert seen == [cfg.checks] and seen[0] is not cfg.query
+
+
+def many_keys(data_dir, t, n=4_000_000):
+    """One partition file with n distinct keys: their GROUP BY takes about 400 MB without a limit."""
+    d = storage.table_dir(data_dir, t)
+    d.mkdir(parents=True, exist_ok=True)
+    con = duckdb.connect()
+    con.execute(f"""COPY (SELECT 'A' AS zone, TIMESTAMPTZ '2026-01-01 00:00+00' + to_milliseconds(600 * i) AS delivery_start,
+        INTERVAL 1 HOUR AS resolution, 1.0::DOUBLE AS price FROM range({n}) r(i)) TO '{d / "2026-01.parquet"}' (FORMAT parquet)""")
+
+
+def test_the_checks_of_the_stored_tables_keep_to_the_memory_limit(env, tmp_path, monkeypatch):
+    cfg, catalog, _ = env
+    ds = catalog["test_prices"]
+    seen, real = [], storage.connect
+
+    def connect(*a, **kw):
+        con = real(*a, **kw)
+        seen.append(con.execute("SELECT current_setting('memory_limit'), current_setting('max_temp_directory_size')")
+                    .fetchone())
+        return con
+
+    monkeypatch.setattr(checks, "connect", connect)
+    monkeypatch.chdir(tmp_path)  # DuckDB writes .tmp in the working directory
+    many_keys(cfg.data_dir, ds.tables["prices"])
+    limits = QueryLimits(memory_limit="200MB", temp_limit="3GB", threads=2)
+    assert checks.run_checks(catalog, ds, cfg.data_dir, limits) == []  # it fits when it may write to disk
+    assert seen == [("190.7 MiB", "2.7 GiB")]
+
+
+def test_a_check_over_the_memory_limit_is_a_problem_and_the_state_is_saved(env, tmp_path, monkeypatch):
+    import datetime as dt
+
+    from adele_server import ingest, state
+    cfg, catalog, _ = env
+    monkeypatch.chdir(tmp_path)
+    many_keys(cfg.data_dir, catalog["test_prices"].tables["prices"])
+    cfg.checks = QueryLimits(memory_limit="200MB", temp_limit="1MB", threads=2)
+    day = dt.datetime(2026, 2, 1, tzinfo=dt.timezone.utc)
+    out = ingest.fetch_window(cfg, catalog, catalog["test_prices"], day, day + dt.timedelta(days=1))
+    assert out.ok and out.rows == 48
+    expected = ["test_prices.prices: not all checks ran, memory limit (200MB and 1MB of temporary files)"]
+    st = state.load(cfg.data_dir, "test_prices")
+    assert out.problems == expected and (st["status"], st["problems"]) == ("failing", expected)
 
 
 def test_temporary_files_are_limited(env, tmp_path, monkeypatch):

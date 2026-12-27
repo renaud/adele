@@ -12,7 +12,8 @@ DEFAULT_PATH = "adele-server.toml"
 @dataclass
 class QueryLimits:
     """Limits of one query, and of the queries together (D35). `[query]` in the config: the SQL of
-    agents. `[checks]`: the examples and published figures that run after each fetch."""
+    agents. `[checks]`: all checks that run after each fetch (of the stored tables, the examples, the
+    published figures)."""
     max_rows: int = 1000
     timeout_s: float = 30.0
     memory_limit: str = "1GB"

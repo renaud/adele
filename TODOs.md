@@ -82,7 +82,7 @@
 
 - `iem_metar` (Claude, 2026-11-24): on the server since 2026-11-23 (12 windows, 0 failed), first
   scheduled fetch ok on 2026-11-24 at 00:00 UTC, slot 02:15 UTC set that morning. Open:
-  - [ ] The first fetch in its slot, on 2026-11-25 at 02:15 UTC: not seen yet.
+  - [x] The first fetch in its slot: 2026-11-25 02:15:10 UTC, ok, 3,049 rows, 418 new or changed.
   - [ ] Renaud: review the drafts in `datapackage.yaml` (the 6 warnings and the labels of
     `cloud_report` first), confirm the 2 unverified examples.
   - [ ] Later: an hourly refresh (`adele.refresh.every: PT1H`) for a live signal; its line then
@@ -124,12 +124,39 @@ Found on 2026-11-23:
   - The CPU limit does no harm: `throttled_usec` in `cpu.stat` of the slice (2.6 s at 10:19, a
     minute after it was set); no `swissgrid_tsi` fetch over its 50 s; weathernext3 ok at minute 30.
   - Then decide: the 7 datasets that run every 3 or 6 hours on minutes of their own, or not.
+  - Read on 2026-11-25 at 19:50 UTC, two nights (Claude). CPU: the busiest 10 minutes of
+    00:00-03:00 are 00:00-00:10, 24 % and 27 %; no 10 minutes above 52 % on either day (alerts by
+    mail: Renaud). Slots: 14 of 14 ok in both nights, each fetched once (`iem_metar` at 00:00
+    on the 24th, before its slot existed). `meteoswiss_smn_tenmin` ok at 01:39. CPU limit: on
+    2026-11-25, 00:00-06:00 and 19:00-19:45 UTC, 405 `swissgrid_tsi` runs, none over 50 s
+    (max 31.7 s); throttled in 25 % of the periods since it was set; no harm seen. Kills: not
+    still 21 but 35, next item.
 - [ ] The memory cap kills: 21 processes from 2026-11-18 18:16 to 2026-11-23 09:00 (`oom_kill` of the
   slice). Failed fetches with exit code 137: `entsoe_imbalance_prices`, `entsoe_physical_flows`,
   `meteoswiss_smn_tenmin` (2026-11-23 00:02) and weathernext3 (2026-11-21 18:30, 19:30). At
   2026-11-23 00:02 the kernel also killed an `adele-server` process itself (`ecmwf_ifs_ens`,
   2.3 GB): nothing then records the failure. To do: what takes 2.3 GB in that process, the kills
-  per dataset, and whether a kill during a write can leave a run in part. Spreading the daily
+  per dataset, and whether a kill during a write can leave a run in part. Read on 2026-11-25 at
+  19:50 UTC (Claude): 14 more since 2026-11-23 10:19. 10 are `ecmwf_ifs_ens` (10 of its 19 runs;
+  all at 00, 06, 12 and 18 UTC but one at 15; the process at 3.3 to 3.7 GB), 3 weathernext3 (19:30
+  on the 24th, 19:30 and 19:31 on the 25th, its `fetch.py` at 2.7 to 2.9 GB), 1 a small process of
+  `entsoe_imbalance_volume` (89 MB) a second after a kill of ens. The ens process is killed
+  after its last piece, so in `checks.run_checks`, after the data is written: no run lost (the
+  00Z runs of 24 and 25 were stored at 09:01), but the state isn't saved, so the status stays
+  ok, no alert, and the next window is longer. Cause (reproduced on the Mac on synthetic rows,
+  not yet on the server): `server/src/adele_server/checks.py:19` `connect()` has no memory limit; `cfg.checks`
+  (2 GB) covers only the examples and figures. The GROUP BY of the key check over the 66 million rows
+  of `instant` takes 4.2 GB without a limit, 2.4 GB with 2 GB, 1.4 GB with 1 GB, 6 to 7 s each.
+  Built on 2026-11-25, not deployed: the limits of `[checks]` also for the checks of the stored tables; a
+  check that doesn't fit is a problem (status failing), not a crash. `run_checks` on synthetic ENS
+  tables of the server's size (4 threads, Mac): 4.8 GB --> 2.7 GB, but 3.5 GB of temporary files per run;
+  `entsoe_wind_solar_forecast_neighbours` 3.3 --> 2.3 GB (1 GB of temporary files). Renaud decides: key
+  and versions per partition file (prototype: 0.4 and 0.3 GB, no temporary files, also faster).
+  Read on 2026-12-27 at 19:00 UTC (Claude): 14 kills since the reboot of 2026-12-24 21:33. The 4 read are
+  all `ecmwf_ifs_ens`, at 00:01, 12:01 and 18:01 UTC, the process at 3.4 to 3.7 GB. The fix is in `main`,
+  to deploy.
+  After the deployment: the kills again.
+  Spreading the daily
   datasets (above) also helps here. Not measured: the peak of weathernext3 at minute 30.
 - [ ] A failed fetch waits for the next period of `every`, not for the next tick (`state.is_due`
   counts attempts): `meteoswiss_smn_tenmin`, killed at 00:02, stays failing until 00:00 the next
