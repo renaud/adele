@@ -133,7 +133,7 @@ and SolarEdge are here by subject only: PV below the national level.
 | BFE `edb_pv_estimate_hourly` | PV estimate of the energy dashboard per district (143) and hour, from 2026-07-12 | 367,224 | none | |
 | BFE `edb_pv_forecast_hourly` | PV forecast of the dashboard per district, 357 runs | 1.3 million | none | the API keeps only the last run per target hour: window on the run time, `revisions: none`, like weathernext3. G4 would help |
 | BFE `pv_plants` | the register of plants: 337,455 PV plants, 8,829 MW, state of 2026-09-16 | | WP2: no time column | one zip (19 MB) that BFE replaces now and then. See open question 4 |
-| SolarEdge, Renaud's house | production at 15 minutes | 1,155 daily CSVs | none | the official API with a key (about 300 requests a day), not the token copied from the browser |
+| ~~SolarEdge, Renaud's house~~ | production at 15 minutes | 1,155 daily CSVs | none | dropped by Renaud on 2026-11-16: the site has no API key (see "Not in WP5") |
 
 ### WP5.7 MeteoSwiss stations
 
@@ -209,7 +209,7 @@ day. Their backfill (105,000 calls over 11 to 12 days) was a script in Renaud's 
 
 ## Not in WP5
 
-15 datasets need more than WP1 to WP3:
+15 datasets need more than WP1 to WP3, and one was dropped (SolarEdge):
 
 | dataset | needs | why |
 |---|---|---|
@@ -226,6 +226,7 @@ day. Their backfill (105,000 calls over 11 to 12 days) was a script in Renaud's 
 | BFE Energie Reporter (`er_pv_*`, `interim_pv_*`) | a state at a date, not decided | the capacity on the last day of each month: stored as a month, it moves 30 days back (inventory, way C, finding 6). Route not read |
 | Swissgrid `mfrr_bids` | not worked out | adele needs a primary key: do the files give one per bid? |
 | Swissgrid `other_auctions` | not worked out | three csv files; only their headers were read |
+| SolarEdge, Renaud's house | dropped (Renaud, 2026-11-16) | the official API needs a key that the site doesn't have, and the dataset is not needed |
 | `calendar_daily` | a derived table (G11), out for now | one row per local date, computed by a script |
 | BFE `pv_capacity_*` | a derived table (G11), out for now | computed from the register |
 
@@ -310,3 +311,15 @@ Built by Claude in the worktree `wp5.10`: `openmeteo_previous_runs`, `openmeteo_
 downloads where it has them. The openmeteo_* fetches keep the call budget of the machine
 themselves. Not backfilled: `deploy/wp5.10-backfill.sh` runs every row on the server (about 30
 days of Open-Meteo's free tier); see `WP5.10-weather-forecasts.md`.
+
+### 2026-11-16, WP5.6 in the worktree `wp5.6`
+
+Built by Claude on 2026-11-16 (`docs/work-packages/WP5.6-bfe-pv.md`):
+
+- `bfe_production_plants` (the whole register, every technology, with the parts of the PV
+  plants), two tables without a time column, raw answers kept: open question 4 is answered there
+  (the table loses a plant that leaves the register; the archive of zips keeps it).
+- `bfe_pv_estimate` (`overwrite`: no value changed in 15 days) and `bfe_pv_forecast` (window on
+  the run time, `revisions: none`, each run kept whole from adele's first fetch on).
+- SolarEdge: dropped by Renaud (no API key for the site; not needed).
+- Checks: 3 for the register (SRF, 2025-03-04), none found for the estimate and the forecast.

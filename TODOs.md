@@ -53,6 +53,10 @@
   observations), 2,120 published figures from the climate bulletins as checks; backfilled on the
   Mac. Next: Renaud's review of the drafts; backfill on the server.
   `docs/work-packages/WP5.7-meteoswiss-stations.md`"
+- WP5.6 (in `main`, 2026-12-27): review the drafts of `bfe_production_plants`,
+  `bfe_pv_estimate`, `bfe_pv_forecast` (WP7) and their examples; whether to fix
+  `merge_replace` in `server/src/adele_server/storage.py` (a table without a time column can't take a new
+  column). `docs/work-packages/WP5.6-bfe-pv.md`, "Open".
 - `skills/review-dataset` (proposal by Claude, 2026-11-16): for a dataset with reference lists,
   check that every station and parameter code of the data is in them, and the inventory dates
   against the first and last values. In WP5.7 this found a station in no list (MLJ) and confirmed

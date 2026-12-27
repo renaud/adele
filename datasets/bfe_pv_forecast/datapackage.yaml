@@ -1,0 +1,152 @@
+# Definitions (titles, descriptions, labels, warnings) are Renaud's (skills/add-dataset). Every
+# line marked "# draft by Claude" is a draft by Claude (WP5.6, 2026-11-16) until he changes or
+# confirms it. Structure (tables, keys, types, refresh) by Claude. Sources of the facts: the
+# docstring of fetch.py, and swissgrid_project/data/bfe/README.md (2026-11-01).
+name: bfe_pv_forecast
+title: PV production forecast per district and hour, each run (BFE energy dashboard)  # draft by Claude
+# draft by Claude
+description: >-
+  The PV forecast of the energy dashboard of BFE, made with the Swiss Data Science Center: the PV
+  production of each of the 143 districts, per hour, for about 4.7 days after each run, with a
+  range. One run a day since 2026-07-30, at about 14:00 UTC. The dashboard keeps only the last
+  run for each hour; adele keeps every run it fetched, one row per run, hour and district. Runs
+  issued before adele's first fetch are partial (see the warnings).
+# draft by Claude: the press release of 2025-10-31 says "Die Daten werden als Open Data
+# bereitgestellt"; the exact terms were not read.
+licenses:
+  - path: https://www.admin.ch/de/newnsb/bjiAC5EVj0sJoyZJz8VGx
+    title: "BFE energy dashboard: open data (press release of 2025-10-31); exact terms not read. Source: BFE, energiedashboard.ch"
+resources:
+  - name: by_district
+    description: One row per run, hour and district.  # draft by Claude
+    schema:
+      primaryKey: [issued_at, delivery_start, district]
+      fields:
+        - name: issued_at
+          type: datetime
+          # draft by Claude
+          description: >-
+            The time of the run, UTC (referenz_datetime_utc), to the millisecond. All districts
+            of a run share it. Since 2026-07-30 about 14:00 UTC; before, mostly in the morning.
+        - name: delivery_start
+          type: datetime
+          # draft by Claude
+          description: >-
+            Start of the hour, UTC. The value covers [delivery_start, delivery_start + 1 h). The
+            dashboard stamps the end of the hour; adele subtracts one hour.
+        - name: district
+          type: string
+          description: The district (Bezirk), as the dashboard names it; 143 districts, the same names as in bfe_pv_estimate.  # draft by Claude
+        - name: model_version
+          type: string
+          description: The model of the run, from the columns that the dashboard fills.  # draft by Claude
+          categories:  # draft by Claude
+            - {value: v1, label: "runs up to 2026-07-27 08:05 UTC: an error band (lower_mwh, upper_mwh), no quantiles"}
+            - {value: v2, label: "runs from 2026-07-27 09:52 UTC (the update of 2026-07-28: satellite radiation per plant, 20 members): quantiles, no band"}
+        - name: production_mwh
+          type: number
+          unit: MWh
+          # draft by Claude
+          description: >-
+            Forecast PV production of the district in the hour (the source's kWh / 1000). Also
+            the mean power in MW over the hour.
+        - name: pronovo_production_mwh
+          type: number
+          unit: MWh
+          description: The same for the plants registered at Pronovo, as the dashboard names it (pronovo_schaetzung); not the plant set of pronovo_production.  # draft by Claude
+        - name: lower_mwh
+          type: number
+          unit: MWh
+          description: Lower end of the error band of production_mwh (v1 runs only).  # draft by Claude
+        - name: upper_mwh
+          type: number
+          unit: MWh
+          description: Upper end of the error band of production_mwh (v1 runs only).  # draft by Claude
+        - {name: weather_p5_mwh, type: number, unit: MWh, description: "5th percentile of the production from the spread of the weather forecast (v2 runs only)."}  # draft by Claude
+        - {name: weather_p25_mwh, type: number, unit: MWh, description: "25th percentile, as weather_p5_mwh."}  # draft by Claude
+        - {name: weather_p75_mwh, type: number, unit: MWh, description: "75th percentile, as weather_p5_mwh."}  # draft by Claude
+        - {name: weather_p95_mwh, type: number, unit: MWh, description: "95th percentile, as weather_p5_mwh."}  # draft by Claude
+        - {name: model_p5_mwh, type: number, unit: MWh, description: "5th percentile of the production from the spread of the PV model (v2 runs only)."}  # draft by Claude
+        - {name: model_p25_mwh, type: number, unit: MWh, description: "25th percentile, as model_p5_mwh."}  # draft by Claude
+        - {name: model_p75_mwh, type: number, unit: MWh, description: "75th percentile, as model_p5_mwh."}  # draft by Claude
+        - {name: model_p95_mwh, type: number, unit: MWh, description: "95th percentile, as model_p5_mwh."}  # draft by Claude
+        - {name: total_p5_mwh, type: number, unit: MWh, description: "5th percentile of the production from both spreads, weather and model (v2 runs only)."}  # draft by Claude
+        - {name: total_p25_mwh, type: number, unit: MWh, description: "25th percentile, as total_p5_mwh."}  # draft by Claude
+        - {name: total_p75_mwh, type: number, unit: MWh, description: "75th percentile, as total_p5_mwh."}  # draft by Claude
+        - {name: total_p95_mwh, type: number, unit: MWh, description: "95th percentile, as total_p5_mwh."}  # draft by Claude
+        - name: suspect
+          type: string
+          description: A known problem of the row, null for none. The values are kept as served; leave these rows out.  # draft by Claude
+          categories:  # draft by Claude
+            - {value: spike, label: "a v1 row above 100 MWh (732 rows of the runs of 2025-11-04 to 06, up to 11,155 MWh, at night or after sunset); every other v1 row is under 92.3 MWh"}
+adele:
+  format_version: 2
+  window: issued_at  # the fetch window, the [start, end) filter and the partitions use it
+  resolution:
+    - {from: "2025-10-15", value: PT1H}
+  refresh:
+    every: PT1H  # 1 or 2 answers per gap when no new run is out; about 90 answers (5 min) for a new run
+    lookback: P1D  # a run published up to a day after its issued_at is still fetched
+    horizon: PT1H
+    timeout: PT20M
+  revisions: none  # a run never changes: each run is fetched once
+  # drafts by Claude
+  warnings:
+    - >-
+      Runs issued before adele's first fetch are partial: the dashboard keeps one row per hour
+      and district, from the last run that covered it, so each older run holds only the hours
+      that the next run didn't cover (about 24, mostly hours that had started before the run).
+      In that history a lead of 12 h or more (delivery_start - issued_at) is 1.1 % of the rows:
+      no day-ahead forecast exists before adele's first fetch. From then on each run is whole.
+    - >-
+      The two models differ in level, not only in columns: the national daily forecast of v1 was
+      about 0.41 of bfe_pv_estimate in July 2026, that of v2 about 1.0 (0.95 to 1.08 per month,
+      August to October 2026). Don't pool v1 and v2 in one error statistic.
+    - >-
+      Many rows are not forecasts: 65.7 % of the rows of the history were issued after the start
+      of their hour, and 7.3 % target an hour more than 24 h before their run (down to 15 days
+      before: runs that filled a past stretch after a pause). Filter on the lead.
+    - >-
+      Some days have no run (28 of 379 days from 2025-10-17 to 2026-10-30) and some have two (6
+      days). The latest run before a time is not always from the same day.
+  # Questions and SQL drafted by Claude (2026-11-16), run on the backfill of that day; no
+  # verified_at until Renaud confirms the results.
+  examples:
+    # A day before 2026-11-17 has no day-ahead run: the runs before adele's first fetch are partial.
+    - question: Day-ahead forecast of the national PV for each hour of the local day 2026-11-17, from the last run issued before that day, with the 5-95 % range?  # draft by Claude
+      sql: |
+        WITH run AS (
+          SELECT max(issued_at) AS issued_at
+          FROM bfe_pv_forecast.by_district
+          WHERE issued_at < TIMESTAMPTZ '2026-11-17 00:00:00+01')
+        SELECT f.delivery_start, any_value(f.issued_at) AS issued_at,
+               round(sum(f.production_mwh), 1) AS pv_mwh,
+               round(sum(f.total_p5_mwh), 1) AS p5_mwh,
+               round(sum(f.total_p95_mwh), 1) AS p95_mwh
+        FROM bfe_pv_forecast.by_district AS f
+        JOIN run USING (issued_at)
+        WHERE f.delivery_start >= TIMESTAMPTZ '2026-11-17 00:00:00+01'
+          AND f.delivery_start <  TIMESTAMPTZ '2026-11-18 00:00:00+01'
+        GROUP BY f.delivery_start
+        ORDER BY f.delivery_start
+    - question: National forecast (v2 runs) against the dashboard's estimate of the same hour, by lead (delivery_start - issued_at)?  # draft by Claude
+      sql: |
+        WITH f AS (
+          SELECT issued_at, delivery_start, sum(production_mwh) AS fc
+          FROM bfe_pv_forecast.by_district
+          WHERE model_version = 'v2' AND suspect IS NULL
+          GROUP BY 1, 2),
+        e AS (
+          SELECT delivery_start, sum(production_mwh) AS est
+          FROM bfe_pv_estimate.by_district
+          GROUP BY 1)
+        SELECT CASE WHEN date_diff('minute', f.issued_at, f.delivery_start) < 0 THEN 'issued after the start'
+                    WHEN date_diff('minute', f.issued_at, f.delivery_start) < 12 * 60 THEN 'lead 0-12 h'
+                    ELSE 'lead 12 h or more' END AS lead,
+               count(*) AS hours,
+               round(sum(f.fc) / sum(e.est), 3) AS forecast_over_estimate,
+               round(avg(abs(f.fc - e.est)), 1) AS mean_abs_diff_mwh
+        FROM f JOIN e USING (delivery_start)
+        WHERE e.est > 0
+        GROUP BY 1
+        ORDER BY 1

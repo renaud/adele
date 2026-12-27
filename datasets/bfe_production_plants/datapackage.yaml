@@ -1,0 +1,224 @@
+# Definitions (titles, descriptions, labels, warnings) are Renaud's (skills/add-dataset). Every
+# line marked "# draft by Claude" is a draft by Claude (WP5.6, 2026-11-16) until he changes or
+# confirms it. Structure (tables, keys, types, refresh) by Claude. Sources of the facts: the
+# docstring of fetch.py, and swissgrid_project/data/bfe/README.md (2026-11-01).
+name: bfe_production_plants
+title: Register of the electricity production plants of Switzerland, with the parts of the PV plants (BFE)  # draft by Claude
+# draft by Claude
+description: >-
+  The register of BFE (Elektrizitätsproduktionsanlagen): the plants of the Swiss system of
+  guarantees of origin that are in operation, one row per plant, with its technology, its power
+  at commissioning and today, its commissioning date, its address and its position (table
+  plants); and the parts of the PV plants, each with its date, power, tilt and orientation
+  (plant_details). BFE replaces the file now and then (the state of 2026-09-16 was still served on
+  2026-11-16); each fetch replaces both tables whole, so a plant taken out of service disappears.
+  Every state of the file that adele fetched is kept as a raw answer.
+# draft by Claude: the terms of opendata.swiss for this dataset (read by swissgrid_project, 2026-11-01).
+licenses:
+  - path: https://opendata.swiss/terms-of-use#terms_by
+    title: "Open use. Must provide the source (opendata.swiss, BY): Swiss Federal Office of Energy SFOE"
+resources:
+  - name: plants
+    description: One row per plant of the register, every technology.  # draft by Claude
+    schema:
+      primaryKey: [plant_id]
+      fields:
+        - name: plant_id
+          type: string
+          description: The plant's id in the register (xtf_id). plant_details refers to it.  # draft by Claude
+        - name: main_category
+          type: string
+          description: The group of technologies.  # draft by Claude
+          categories:
+            - {value: hydro, label: Hydroelectric power}
+            - {value: other_renewable, label: "Other renewable energies (PV, wind, biomass, waste, geothermal)"}
+            - {value: nuclear, label: Nuclear energy}
+            - {value: fossil, label: "Fossil fuel (natural gas, crude oil, coal)"}
+        - name: sub_category
+          type: string
+          description: The technology of the plant.  # draft by Claude
+          categories:
+            - {value: photovoltaic, label: Photovoltaic}
+            - {value: hydro, label: Hydroelectric power}
+            - {value: wind, label: Wind energy}
+            - {value: biomass, label: Biomass}
+            - {value: geothermal, label: "Geothermal energy (no plant on 2026-09-16)"}
+            - {value: nuclear, label: Nuclear energy}
+            - {value: crude_oil, label: Crude oil}
+            - {value: natural_gas, label: Natural gas}
+            - {value: coal, label: "Coal (no plant on 2026-09-16)"}
+            - {value: waste, label: Waste}
+        - name: plant_category
+          type: string
+          description: The kind of plant within its technology; null for 10,529 plants (2026-09-16), most of them PV.  # draft by Claude
+          categories:
+            - {value: attached, label: "PV added onto a building (Angebaut)"}
+            - {value: integrated, label: "PV built into a building (Integriert)"}
+            - {value: freestanding, label: "PV not on a building (Freistehend)"}
+            - {value: run_of_river, label: "Hydro, run of river (Durchlaufkraftwerk)"}
+            - {value: storage, label: "Hydro, storage (Speicherkraftwerk)"}
+            - {value: pumped_storage, label: "Hydro, pumped storage (Pumpspeicherkraftwerk)"}
+            - {value: diversion, label: "Hydro, diversion (Ausleitkraftwerk)"}
+            - {value: residual_flow, label: "Hydro, on the residual flow at a weir (Dotierwasserkraftwerk)"}
+            - {value: drinking_water, label: "Hydro, in a drinking water network (Trinkwasserkraftwerk)"}
+            - {value: wastewater_hydro, label: "Hydro, on waste water (Abwasserkraftwerk)"}
+            - {value: biomass, label: "Biomass usage (Biomassenutzung)"}
+            - {value: waste_incineration, label: "Waste incineration (Kehrichtverbrennung)"}
+            - {value: wastewater_treatment, label: "Wastewater treatment (Abwasserreinigung)"}
+        - name: beginning_of_operation
+          type: date
+          # draft by Claude
+          description: >-
+            The commissioning date of the plant (BeginningOfOperation). For a PV plant it equals
+            the date of its first part in plant_details. 214 PV plants carry 1 January, so some
+            dates are rounded.
+        - name: initial_power_kw
+          type: number
+          unit: kW
+          description: The power of the plant at commissioning (InitialPower).  # draft by Claude
+        - name: total_power_kw
+          type: number
+          unit: kW
+          # draft by Claude
+          description: >-
+            The power of the plant today, extensions included (TotalPower). The data model states
+            no unit; the values are kW. Whether kW AC or kWp DC is not stated.
+        - name: address
+          type: string
+          description: Street and number; null for 2,488 plants.  # draft by Claude
+        - name: post_code
+          type: string
+          description: The postal code (4 digits).  # draft by Claude
+        - name: municipality
+          type: string
+          description: The municipality as the register writes it.  # draft by Claude
+        - name: canton
+          type: string
+          description: The canton, its two-letter code (ZH, BE, ...).  # draft by Claude
+        - name: egid
+          type: integer
+          description: The federal building identifier (EGID) of the building of the plant; null for 8,284 plants.  # draft by Claude
+        - name: e_lv95
+          type: number
+          unit: m
+          description: The east coordinate of the plant in LV95 (EPSG:2056); null for 2,514 plants.  # draft by Claude
+        - name: n_lv95
+          type: number
+          unit: m
+          description: The north coordinate of the plant in LV95 (EPSG:2056); null where e_lv95 is.  # draft by Claude
+        - name: lat
+          type: number
+          unit: degree_north
+          description: Latitude (WGS84), computed by adele from LV95 with swisstopo's approximate formulas (within 2.3 m of an exact conversion).  # draft by Claude
+        - name: lon
+          type: number
+          unit: degree_east
+          description: Longitude (WGS84), computed as lat.  # draft by Claude
+  - name: plant_details
+    # draft by Claude
+    description: >-
+      The parts of the PV plants (PlantDetail): one row per part, each with its power, tilt and
+      orientation (e.g. the two faces of a roof). 230,664 of the 337,455 PV plants have parts
+      (2026-09-16), nearly every plant commissioned from 2021 on and few before 2020; no other
+      technology has any.
+    schema:
+      primaryKey: [detail_id]
+      fields:
+        - name: detail_id
+          type: string
+          description: The part's id in the register (xtf_id, 10 digits with leading zeros).  # draft by Claude
+        - name: plant_id
+          type: string
+          description: The plant of the part (plants.plant_id).  # draft by Claude
+        - name: beginning_of_operation
+          type: date
+          description: The date of the part (Date). Equal to the plant's commissioning date for every part (2026-09-16), so a part is not a dated extension.  # draft by Claude
+        - name: power_kw
+          type: number
+          unit: kW
+          # draft by Claude
+          description: >-
+            The power of the part (Power). The parts of a plant sum to its total_power_kw in
+            221,325 of 230,664 plants (2026-09-16).
+        - name: inclination_deg
+          type: number
+          unit: degree
+          description: The tilt of the modules from the horizontal, 0 to 90 (whole degrees); null for 115 parts.  # draft by Claude
+        - name: orientation
+          type: string
+          description: The direction that the modules face; null for 13,953 parts.  # draft by Claude
+          categories:
+            - {value: north, label: North}
+            - {value: northeast, label: Northeast}
+            - {value: east, label: East}
+            - {value: southeast, label: Southeast}
+            - {value: south, label: South}
+            - {value: southwest, label: Southwest}
+            - {value: west, label: West}
+            - {value: northwest, label: Northwest}
+            - {value: zenith, label: "Zenith (in the catalogue, no part on 2026-09-16)"}
+        - name: plant_category
+          type: string
+          description: The kind of PV part, as plants.plant_category.  # draft by Claude
+          categories:
+            - {value: attached, label: "PV added onto a building (Angebaut)"}
+            - {value: integrated, label: "PV built into a building (Integriert)"}
+            - {value: freestanding, label: "PV not on a building (Freistehend)"}
+        - name: suspect
+          type: string
+          description: A known problem of the part, null for none. The values are kept as served; leave these rows out of sums.  # draft by Claude
+          categories:  # draft by Claude
+            - {value: power_too_high, label: "the parts of the plant sum to more than 100 times its total_power_kw (140 plants, 1,714 MW too many, most of 2020-2021; W written as kW, it seems)"}
+adele:
+  format_version: 2
+  refresh:
+    every: P1D  # BFE says monthly; the file of 2026-09-16 was still the current one on 2026-11-16
+    lookback: P1D  # required; a table without a time column has no window (D22)
+    horizon: PT0S
+    timeout: PT10M  # one zip of 19 MB, parsed in 4 s on the Mac
+  revisions: overwrite  # a table without a time column can't be append-only yet (D32)
+  raw: keep  # each new state of the zip (19 MB): the only record of the plants that leave the register
+  # drafts by Claude
+  warnings:
+    - >-
+      The register lists plants in operation only, with their power of today: a capacity per
+      year computed from the commissioning dates misses the plants taken out of service before
+      the download, and puts each extension on the commissioning date (total_power_kw). The
+      parts in plant_details don't date the extensions: each carries the commissioning date.
+    - >-
+      The register is not the official PV statistics: its PV power is 0.906 of BFE's PV stock at
+      the end of 2025 (8,606 against 9,498.6 MW) and 0.917 at the end of 2024, but within 1.4 %
+      at every year end from 2015 to 2020. The statistics count module sales; the register counts
+      registered plants.
+    - >-
+      Recent months are incomplete: plants are registered late (41 MW of PV commissioned in
+      January 2026 and 4.5 MW in July 2026, against 77 to 102 MW a month in the second half of
+      2025, state of 2026-09-16). Don't read the last months as a slowdown.
+    - >-
+      Not limited to plants above 30 kVA: 86.8 % of the PV plants are 30 kW or less (41 % of the
+      PV power); BFE's description says that small plants are registered voluntarily.
+    - >-
+      2,514 plants have no position (2,387 PV plants, 153.5 MW); 757 PV rows in 340 groups share
+      address, building, date, powers and position (9.6 MW), probably double entries. None is
+      removed.
+    - >-
+      In 140 PV plants the parts sum to more than 100 times the plant's power (1,714 MW too many,
+      about a fifth of the PV power): sum power_kw of plant_details only with suspect IS NULL.
+  # Questions and SQL drafted by Claude (2026-11-16), run on the register of 2026-09-16; no
+  # verified_at until Renaud confirms the results.
+  examples:
+    - question: PV power and number of plants per canton, commissioned up to 2024-12-31 (register of today)?  # draft by Claude
+      sql: |
+        SELECT canton, count(*) AS plants, round(sum(total_power_kw) / 1000, 1) AS pv_mw
+        FROM bfe_production_plants.plants
+        WHERE sub_category = 'photovoltaic' AND beginning_of_operation <= DATE '2024-12-31'
+        GROUP BY canton
+        ORDER BY pv_mw DESC
+    - question: PV power per orientation of the modules, and the median tilt, without the suspect parts?  # draft by Claude
+      sql: |
+        SELECT orientation, count(*) AS parts, round(sum(power_kw) / 1000, 1) AS mw,
+               median(inclination_deg) AS median_tilt_deg
+        FROM bfe_production_plants.plant_details
+        WHERE suspect IS NULL
+        GROUP BY orientation
+        ORDER BY mw DESC

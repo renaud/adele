@@ -1,0 +1,98 @@
+# Definitions (titles, descriptions, labels, warnings) are Renaud's (skills/add-dataset). Every
+# line marked "# draft by Claude" is a draft by Claude (WP5.6, 2026-11-16) until he changes or
+# confirms it. Structure (tables, keys, types, refresh) by Claude. Sources of the facts: the
+# docstring of fetch.py, and swissgrid_project/data/bfe/README.md (2026-11-01).
+name: bfe_pv_estimate
+title: Estimated PV production per district and hour (BFE energy dashboard)  # draft by Claude
+# draft by Claude
+description: >-
+  The estimate of the PV production of the energy dashboard of BFE, made with the Swiss Data
+  Science Center: the production of each of the 143 districts, per hour, from 2026-07-12, with an
+  error band. A model from weather and plant data, not a measurement. The dashboard adds the
+  previous day once a day.
+# draft by Claude: the press release of 2025-10-31 says "Die Daten werden als Open Data
+# bereitgestellt"; the exact terms were not read.
+licenses:
+  - path: https://www.admin.ch/de/newnsb/bjiAC5EVj0sJoyZJz8VGx
+    title: "BFE energy dashboard: open data (press release of 2025-10-31); exact terms not read. Source: BFE, energiedashboard.ch"
+resources:
+  - name: by_district
+    description: One row per hour and district.  # draft by Claude
+    schema:
+      primaryKey: [delivery_start, district]
+      fields:
+        - name: delivery_start
+          type: datetime
+          description: Start of the hour, UTC. The value covers [delivery_start, delivery_start + 1 h).  # draft by Claude
+        - name: district
+          type: string
+          description: The district (Bezirk), as the dashboard names it; 143 districts.  # draft by Claude
+        - name: production_mwh
+          type: number
+          unit: MWh
+          # draft by Claude
+          description: >-
+            Estimated PV production of the district in the hour (the source's kWh / 1000). Also
+            the mean power in MW over the hour.
+        - name: pronovo_production_mwh
+          type: number
+          unit: MWh
+          # draft by Claude
+          description: >-
+            The same for the plants registered at Pronovo, as the dashboard names it
+            (pronovo_schaetzung). Nationally 0.58 of production_mwh, and 1.2 times the measured PV
+            of pronovo_production: not the same set of plants.
+        - name: lower_mwh
+          type: number
+          unit: MWh
+          description: Lower end of the error band of production_mwh.  # draft by Claude
+        - name: upper_mwh
+          type: number
+          unit: MWh
+          description: Upper end of the error band of production_mwh.  # draft by Claude
+adele:
+  format_version: 2
+  resolution:
+    - {from: "2026-07-12", value: PT1H}
+  refresh:
+    every: PT6H  # the dashboard adds the previous day once a day (updatedAt about 14:00 UTC)
+    lookback: P7D
+    horizon: PT0S
+    timeout: PT10M
+  revisions: overwrite  # no value changed between 2026-11-01 and 2026-11-16 (367,224 rows, fetch.py)
+  # drafts by Claude
+  warnings:
+    - >-
+      Three whole UTC days have no row: 2026-08-18, 2026-10-02 and 2026-10-20 (the dashboard had
+      not filled them by 2026-11-16). A sum over a month that holds one of them misses a day.
+    - >-
+      A model, not a measurement: the national estimate is about 1.8 times ENTSO-E's Swiss solar
+      and 2.1 times Pronovo's measured PV per day (August-September 2026), the order expected if
+      it covers the whole fleet and the others a part of it.
+    - >-
+      The days 2026-07-12 to 2026-07-27 come before the model update of 2026-07-28 (satellite
+      radiation per plant) and may come from the older model; the data show no step.
+  # Questions and SQL drafted by Claude (2026-11-16), run on the backfill of that day; no
+  # verified_at until Renaud confirms the results.
+  examples:
+    - question: National PV estimate per local day of September 2026, with the error band, GWh?  # draft by Claude
+      sql: |
+        SELECT CAST(delivery_start AT TIME ZONE 'Europe/Zurich' AS DATE) AS local_day,
+               count(DISTINCT delivery_start) AS hours,
+               round(sum(production_mwh) / 1000, 2) AS pv_gwh,
+               round(sum(lower_mwh) / 1000, 2) AS lower_gwh,
+               round(sum(upper_mwh) / 1000, 2) AS upper_gwh
+        FROM bfe_pv_estimate.by_district
+        WHERE delivery_start >= TIMESTAMPTZ '2026-09-01 00:00:00+02'
+          AND delivery_start <  TIMESTAMPTZ '2026-10-01 00:00:00+02'
+        GROUP BY 1
+        ORDER BY 1
+    - question: The five districts with the most estimated PV in the local month of August 2026, MWh?  # draft by Claude
+      sql: |
+        SELECT district, round(sum(production_mwh)) AS pv_mwh
+        FROM bfe_pv_estimate.by_district
+        WHERE delivery_start >= TIMESTAMPTZ '2026-08-01 00:00:00+02'
+          AND delivery_start <  TIMESTAMPTZ '2026-09-01 00:00:00+02'
+        GROUP BY district
+        ORDER BY pv_mwh DESC
+        LIMIT 5

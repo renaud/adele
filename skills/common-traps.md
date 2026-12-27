@@ -9,6 +9,9 @@ When a review or a QA question finds a trap that is not listed here, add it.
 ## Time
 
 - Does the timestamp of the source mark the start or the end of the interval?
+- Do two tables of one source stamp the same way? The BFE energy dashboard stamps its PV estimate
+  at the start of the hour and its PV forecast at the end (2026-11-01, solar noon test on a year of
+  data): a join on the raw stamps is one hour off.
 - Is the timestamp of the source in UTC or in local time? If local, which zone?
 - Clock changes: do the days of the change have 23 and 25 hours (92 and 100 quarter hours)?
   Is the repeated hour in autumn present twice, or merged?
@@ -24,6 +27,15 @@ When a review or a QA question finds a trap that is not listed here, add it.
 
 ## Fetching
 
+- Does the API return rows in a stable order? The BFE energy dashboard returns them in no order
+  (2026-11-16), so paging with `offset` can skip or repeat rows: ask windows that fit in one
+  answer (`datasets/bfe_pv_estimate/fetch.py`). Does the count in the answer say how many rows
+  match, or how many were returned? There, how many were returned (capped at the limit).
+- With `revisions: none`, the server calls `fetch()` once per gap between the stored values of
+  the window column in the lookback (`ingest.windows_to_fetch`), and nearly every gap holds
+  nothing. A `fetch.py` that reads a wide range for each gap repeats it: `bfe_pv_forecast` took 9
+  minutes for a scheduled fetch with nothing new, then 11 s once a gap that holds no run cost one
+  small answer (`_any_run`, 2026-11-16).
 - Does the API cut a long request without an error? ENTSO-E does, by more than one rule: a
   one-year request of day-ahead prices (one series per day) returned 100 days, and a 90-day
   request for FR (15-minute prices) returned 73 days. Check that each response covers the
@@ -79,6 +91,10 @@ When a review or a QA question finds a trap that is not listed here, add it.
 - Did the definition or the method change at some date (a break in the series)?
 - Is a value stuck? ENTSO-E's FR offshore wind forecast holds exactly 240 MW for five days
   (2023-12-30 to 2024-01-04): long runs of one value are often a frozen feed.
+- Does the source keep every forecast run, or only the last one? The BFE dashboard keeps one row
+  per target hour, from the last run: a backfill finds no forecast of the next day, only the
+  hours that the next run didn't cover (`datasets/bfe_pv_forecast`). Only fetches made while a
+  run is the newest keep it whole.
 - Is a forecast really a forecast? ENTSO-E's Italian day-ahead solar "forecast" at 2015-03-20
   11:00 UTC equals the real infeed that ENTSO-E published for that hour, not the forecast it
   published (`entsoe_wind_solar_forecast_neighbours`); the Swiss load forecast is a copy of the

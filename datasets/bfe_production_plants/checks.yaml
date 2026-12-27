@@ -1,0 +1,41 @@
+# Published figures that this dataset must reproduce (skills/add-dataset, step 8). Collected
+# 2026-11-16 by Claude (25 web searches; notes in qa/published_figures_bfe.md).
+#
+# One source states that it computed its figures from this register: SRF, "Solarstrom: Schweiz
+# nutzt zehn Prozent der geeigneten Dachflächen", Pascal Albisser, 2025-03-04 (box "Quellen": "Die
+# Berechnungen stützen sich dabei auf Zahlen aus dem Datensatz Elektrizitätsproduktionsanlagen
+# (BFE)"). No date of the data is given; the article reads the register of about early March 2025.
+# The register is replaced whole at each fetch, so a total that grows (plants per canton, the
+# national PV) can't be a check: Bern's PV commissioned before March 2025 is 962,564 kW in the
+# register of 2026-09-16 against SRF's 820,772 kW (plants registered late). The three figures kept
+# describe plants that don't change: the nuclear plants, and two named PV plants. Each fails when
+# BFE changes or removes the plant, which a person should then look at. Tolerance: half the
+# rounding of the published value (whole MW, whole kW).
+checks:
+  - name: srf_nuclear_mw
+    question: "Total power (total_power_kw) of the nuclear plants of the register, MW"
+    sql: |
+      SELECT sum(total_power_kw) / 1000
+      FROM bfe_production_plants.plants
+      WHERE sub_category = 'nuclear'
+    expected: 3015
+    tolerance: 0.5
+    source: "SRF, 'Solarstrom: Schweiz nutzt zehn Prozent der geeigneten Dachflächen', Pascal Albisser, 2025-03-04: '...aller Schweizer Kernkraftwerke (3'015 Megawatt)', from the BFE dataset Elektrizitätsproduktionsanlagen (box Quellen), https://www.srf.ch/news/schweiz/energiewende-schweiz-knackt-zehn-prozent-marke-bei-solarpotenzial"
+  - name: srf_giornico_roof_kw
+    question: "Power (total_power_kw) of the largest PV plant of the municipality of Giornico (TI), an industrial roof, kW"
+    sql: |
+      SELECT max(total_power_kw)
+      FROM bfe_production_plants.plants
+      WHERE sub_category = 'photovoltaic' AND municipality = 'Giornico'
+    expected: 3082
+    tolerance: 0.5
+    source: "SRF, 'Solarstrom: Schweiz nutzt zehn Prozent der geeigneten Dachflächen', Pascal Albisser, 2025-03-04: 'dort sind auf einem Industriedach 3'082 Kilowatt installiert', from the BFE dataset Elektrizitätsproduktionsanlagen (box Quellen), https://www.srf.ch/news/schweiz/energiewende-schweiz-knackt-zehn-prozent-marke-bei-solarpotenzial"
+  - name: srf_felsberg_quarry_kw
+    question: "Power (total_power_kw) of the largest PV plant of the municipality of Felsberg (GR), in a former quarry, kW"
+    sql: |
+      SELECT max(total_power_kw)
+      FROM bfe_production_plants.plants
+      WHERE sub_category = 'photovoltaic' AND municipality = 'Felsberg'
+    expected: 1451
+    tolerance: 0.5
+    source: "SRF, 'Solarstrom: Schweiz nutzt zehn Prozent der geeigneten Dachflächen', Pascal Albisser, 2025-03-04: '...dank einer 1'451-Kilowatt-Anlage in einem ehemaligen Steinbruch', from the BFE dataset Elektrizitätsproduktionsanlagen (box Quellen), https://www.srf.ch/news/schweiz/energiewende-schweiz-knackt-zehn-prozent-marke-bei-solarpotenzial"
