@@ -1,0 +1,132 @@
+# Published figures that this dataset must reproduce: AERONET's own daily averages, which the web
+# service computes from the same points (print_web_data_v3 with AVG=20; help page
+# https://aeronet.gsfc.nasa.gov/print_web_data_help_v3_new.html). Found by a research agent on
+# 2026-11-16, downloaded and compared with adele the same day by
+# qa/tools/published_check_aeronet.py (raw answers saved by the script; notes in
+# qa/published_figures_aeronet.md).
+#
+# Measured: AERONET's daily average is the plain mean of the points of the UTC day, and its N is
+# the number of points with a value: equal for every one of 77 days compared (Davos, Payerne,
+# Laegeren; 2019-2025; AOD at 500 and 870 nm, Angstrom exponent 440-870, SDA total, fine and
+# coarse), N equal on every day.
+# Tolerance: 0.000001 for values printed with six decimals (AERONET averages the unrounded points,
+# adele the points as printed: differences up to 6.7e-7 measured); 0.5 for counts.
+# Days are UTC days. Level 2.0 unless the name says l15.
+checks:
+  - name: davos_20220316_aod500_daily_mean
+    question: "Mean AOD at 500 nm of the level 2.0 points of Davos on 2022-03-16 (UTC day; Saharan dust)"
+    sql: |
+      SELECT avg(aod_500) FROM aeronet.aod
+      WHERE site = 'Davos' AND level = '2.0'
+        AND valid_at >= TIMESTAMPTZ '2022-03-16 00:00:00Z' AND valid_at < TIMESTAMPTZ '2022-03-17 00:00:00Z'
+    expected: 0.506522
+    tolerance: 0.000001
+    source: "AERONET V3 daily average, Davos, AOD Level 2.0, 2022-03-16, AOD_500nm, https://aeronet.gsfc.nasa.gov/cgi-bin/print_web_data_v3?site=Davos&year=2022&month=3&day=1&year2=2022&month2=3&day2=31&AOD20=1&AVG=20&if_no_html=1"
+  - name: davos_20220316_points
+    question: "Number of level 2.0 points with an AOD at 500 nm at Davos on 2022-03-16 (UTC day)"
+    sql: |
+      SELECT count(aod_500) FROM aeronet.aod
+      WHERE site = 'Davos' AND level = '2.0'
+        AND valid_at >= TIMESTAMPTZ '2022-03-16 00:00:00Z' AND valid_at < TIMESTAMPTZ '2022-03-17 00:00:00Z'
+    expected: 21
+    tolerance: 0.5
+    source: "AERONET V3 daily average, Davos, AOD Level 2.0, 2022-03-16, N[AOD_500nm], same URL as davos_20220316_aod500_daily_mean"
+  - name: davos_20220315_no_point
+    question: "Number of points (levels 1.5 and 2.0) at Davos on 2022-03-15 (UTC day; dust under cloud)"
+    sql: |
+      SELECT count(*) FROM aeronet.aod
+      WHERE site = 'Davos'
+        AND valid_at >= TIMESTAMPTZ '2022-03-15 00:00:00Z' AND valid_at < TIMESTAMPTZ '2022-03-16 00:00:00Z'
+    expected: 0
+    tolerance: 0.5
+    source: "AERONET V3 daily averages, Davos, AOD Level 1.5 and 2.0, 13 to 16 March 2022: no row for 15 March, https://aeronet.gsfc.nasa.gov/cgi-bin/print_web_data_v3?site=Davos&year=2022&month=3&day=13&year2=2022&month2=3&day2=16&AOD15=1&AVG=20&if_no_html=1"
+  - name: davos_202203_days
+    question: "Number of UTC days of March 2022 with level 2.0 points at Davos"
+    sql: |
+      SELECT count(DISTINCT CAST(valid_at AT TIME ZONE 'UTC' AS DATE)) FROM aeronet.aod
+      WHERE site = 'Davos' AND level = '2.0'
+        AND valid_at >= TIMESTAMPTZ '2022-03-01 00:00:00Z' AND valid_at < TIMESTAMPTZ '2022-04-01 00:00:00Z'
+    expected: 24
+    tolerance: 0.5
+    source: "AERONET V3 daily averages, Davos, AOD Level 2.0, March 2022: 24 days (none on 15, 17, 18, 21, 29, 30, 31 March), https://aeronet.gsfc.nasa.gov/cgi-bin/print_web_data_v3?site=Davos&year=2022&month=3&day=1&year2=2022&month2=3&day2=31&AOD20=1&AVG=20&if_no_html=1"
+  - name: davos_202203_points
+    question: "Number of level 2.0 points with an AOD at 500 nm at Davos in March 2022 (UTC)"
+    sql: |
+      SELECT count(aod_500) FROM aeronet.aod
+      WHERE site = 'Davos' AND level = '2.0'
+        AND valid_at >= TIMESTAMPTZ '2022-03-01 00:00:00Z' AND valid_at < TIMESTAMPTZ '2022-04-01 00:00:00Z'
+    expected: 1977
+    tolerance: 0.5
+    source: "AERONET V3 daily averages, Davos, AOD Level 2.0, March 2022: sum of N[AOD_500nm] over the 24 days, same URL as davos_202203_days"
+  - name: davos_20220316_coarse_mode
+    question: "Mean coarse-mode AOD at 500 nm (SDA) of the level 2.0 points of Davos on 2022-03-16 (UTC day)"
+    sql: |
+      SELECT avg(coarse_aod_500) FROM aeronet.sda
+      WHERE site = 'Davos' AND level = '2.0'
+        AND valid_at >= TIMESTAMPTZ '2022-03-16 00:00:00Z' AND valid_at < TIMESTAMPTZ '2022-03-17 00:00:00Z'
+    expected: 0.390321
+    tolerance: 0.000001
+    source: "AERONET V3 daily average, Davos, SDA Retrieval Level 2.0, 2022-03-16, Coarse_Mode_AOD_500nm[tau_c], https://aeronet.gsfc.nasa.gov/cgi-bin/print_web_data_v3?site=Davos&year=2022&month=3&day=14&year2=2022&month2=3&day2=17&SDA20=1&AVG=20&if_no_html=1"
+  - name: davos_20220316_fine_mode
+    question: "Mean fine-mode AOD at 500 nm (SDA) of the level 2.0 points of Davos on 2022-03-16 (UTC day)"
+    sql: |
+      SELECT avg(fine_aod_500) FROM aeronet.sda
+      WHERE site = 'Davos' AND level = '2.0'
+        AND valid_at >= TIMESTAMPTZ '2022-03-16 00:00:00Z' AND valid_at < TIMESTAMPTZ '2022-03-17 00:00:00Z'
+    expected: 0.115537
+    tolerance: 0.000001
+    source: "AERONET V3 daily average, Davos, SDA Retrieval Level 2.0, 2022-03-16, Fine_Mode_AOD_500nm[tau_f], same URL as davos_20220316_coarse_mode"
+  - name: davos_20210205_angstrom
+    question: "Mean Angstrom exponent 440-870 nm of the level 2.0 points of Davos on 2021-02-05 (UTC day; dust)"
+    sql: |
+      SELECT avg(ae_440_870) FROM aeronet.aod
+      WHERE site = 'Davos' AND level = '2.0'
+        AND valid_at >= TIMESTAMPTZ '2021-02-05 00:00:00Z' AND valid_at < TIMESTAMPTZ '2021-02-06 00:00:00Z'
+    expected: 0.434653
+    tolerance: 0.000001
+    source: "AERONET V3 daily average, Davos, AOD Level 2.0, 2021-02-05, 440-870_Angstrom_Exponent, https://aeronet.gsfc.nasa.gov/cgi-bin/print_web_data_v3?site=Davos&year=2021&month=2&day=4&year2=2021&month2=2&day2=9&AOD20=1&AVG=20&if_no_html=1"
+  - name: davos_20231001_aod500_daily_mean
+    question: "Mean AOD at 500 nm of the level 2.0 points of Davos on 2023-10-01 (UTC day; wildfire smoke)"
+    sql: |
+      SELECT avg(aod_500) FROM aeronet.aod
+      WHERE site = 'Davos' AND level = '2.0'
+        AND valid_at >= TIMESTAMPTZ '2023-10-01 00:00:00Z' AND valid_at < TIMESTAMPTZ '2023-10-02 00:00:00Z'
+    expected: 0.485131
+    tolerance: 0.000001
+    source: "AERONET V3 daily average, Davos, AOD Level 2.0, 2023-10-01, AOD_500nm (N=127), https://aeronet.gsfc.nasa.gov/cgi-bin/print_web_data_v3?site=Davos&year=2023&month=9&day=29&year2=2023&month2=10&day2=2&AOD20=1&AVG=20&if_no_html=1"
+  - name: davos_20240409_aod870_daily_mean
+    question: "Mean AOD at 870 nm of the level 2.0 points of Davos on 2024-04-09 (UTC day; dust)"
+    sql: |
+      SELECT avg(aod_870) FROM aeronet.aod
+      WHERE site = 'Davos' AND level = '2.0'
+        AND valid_at >= TIMESTAMPTZ '2024-04-09 00:00:00Z' AND valid_at < TIMESTAMPTZ '2024-04-10 00:00:00Z'
+    expected: 0.547031
+    tolerance: 0.000001
+    source: "AERONET V3 daily average, Davos, AOD Level 2.0, 2024-04-09, AOD_870nm (N=14), https://aeronet.gsfc.nasa.gov/cgi-bin/print_web_data_v3?site=Davos&year=2024&month=4&day=6&year2=2024&month2=4&day2=9&AOD20=1&AVG=20&if_no_html=1"
+  - name: davos_201906_days
+    question: "Number of UTC days of June 2019 with level 2.0 points at Davos"
+    sql: |
+      SELECT count(DISTINCT CAST(valid_at AT TIME ZONE 'UTC' AS DATE)) FROM aeronet.aod
+      WHERE site = 'Davos' AND level = '2.0'
+        AND valid_at >= TIMESTAMPTZ '2019-06-01 00:00:00Z' AND valid_at < TIMESTAMPTZ '2019-07-01 00:00:00Z'
+    expected: 13
+    tolerance: 0.5
+    source: "AERONET V3 daily averages, Davos, AOD Level 2.0, June 2019: 13 days, https://aeronet.gsfc.nasa.gov/cgi-bin/print_web_data_v3?site=Davos&year=2019&month=6&day=1&year2=2019&month2=6&day2=30&AOD20=1&AVG=20&if_no_html=1"
+  - name: payerne_l15_20250609_points
+    question: "Number of level 1.5 points with an AOD at 500 nm at Payerne on 2025-06-09 (UTC day)"
+    sql: |
+      SELECT count(aod_500) FROM aeronet.aod
+      WHERE site = 'Payerne' AND level = '1.5'
+        AND valid_at >= TIMESTAMPTZ '2025-06-09 00:00:00Z' AND valid_at < TIMESTAMPTZ '2025-06-10 00:00:00Z'
+    expected: 195
+    tolerance: 0.5
+    source: "AERONET V3 daily average, Payerne, AOD Level 1.5, 2025-06-09, N[AOD_500nm] (AOD_500nm 0.593195), https://aeronet.gsfc.nasa.gov/cgi-bin/print_web_data_v3?site=Payerne&year=2025&month=6&day=1&year2=2025&month2=6&day2=30&AOD15=1&AVG=20&if_no_html=1"
+  - name: laegeren_l15_20230710_aod500_daily_mean
+    question: "Mean AOD at 500 nm of the level 1.5 points of Laegeren on 2023-07-10 (UTC day)"
+    sql: |
+      SELECT avg(aod_500) FROM aeronet.aod
+      WHERE site = 'Laegeren' AND level = '1.5'
+        AND valid_at >= TIMESTAMPTZ '2023-07-10 00:00:00Z' AND valid_at < TIMESTAMPTZ '2023-07-11 00:00:00Z'
+    expected: 0.572463
+    tolerance: 0.000001
+    source: "AERONET V3 daily average, Laegeren, AOD Level 1.5, 2023-07-10, AOD_500nm (N=66), https://aeronet.gsfc.nasa.gov/cgi-bin/print_web_data_v3?site=Laegeren&year=2023&month=7&day=1&year2=2023&month2=7&day2=11&AOD15=1&AVG=20&if_no_html=1"

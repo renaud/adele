@@ -1,0 +1,121 @@
+# Definitions (titles, descriptions, labels, warnings) are Renaud's (skills/add-dataset). Every
+# line marked "# draft by Claude" is a draft by Claude (WP5.8, 2026-11-16) until he changes or
+# confirms it. Structure (table, key, types, refresh) by Claude. Method and sources: the
+# docstring of fetch.py.
+name: solar_eclipses
+title: Solar eclipses seen from Bern and Zurich, 2001-2040, computed from NASA's Besselian elements  # draft by Claude
+# draft by Claude
+description: >-
+  One row per solar eclipse and place (Bern, Zurich) when the moon's partial shadow reaches the
+  place with the sun above the horizon, 2001 to 2040: the times of the first contact, the
+  maximum and the last contact, the magnitude, the share of the sun's disc covered, and the
+  height of the sun. adele computes them from the Besselian elements that NASA publishes for
+  each eclipse (Espenak, NASA GSFC), with the method of Meeus. An eclipse dims the sun over all
+  of Switzerland at once: the obscuration says by how much at the maximum.
+licenses:
+  # The decade catalogues (read 2026-11-16): "Permission is freely granted to reproduce this data
+  # when accompanied by an acknowledgment".
+  - path: https://eclipse.gsfc.nasa.gov/SEpubs/copyright.html
+    title: "Free reproduction with the acknowledgment \"Eclipse Predictions by Fred Espenak, NASA's GSFC\""
+sources:
+  - title: NASA GSFC, catalogues of solar eclipses per decade (2001-2040)
+    path: https://eclipse.gsfc.nasa.gov/SEdecade/SEdecade2021.html
+  - title: NASA GSFC, Besselian elements of each eclipse
+    path: https://eclipse.gsfc.nasa.gov/SEbeselm/SEbeselm2001/SE2026Aug12Tbeselm.html
+resources:
+  - name: local_circumstances
+    description: One row per eclipse and place where it is seen. Each fetch replaces the whole table.  # draft by Claude
+    schema:
+      primaryKey: [eclipse_date, place]
+      fields:
+        - name: eclipse_date
+          type: date
+          description: Date of the eclipse in UT, as NASA names it (the date of the greatest eclipse on Earth).  # draft by Claude
+        - name: place
+          type: string
+          description: The place for which the circumstances are computed.  # draft by Claude
+          categories:  # draft by Claude
+            - {value: Bern, label: "Bern, 46.948 N 7.447 E, 540 m (approximate centre)"}
+            - {value: Zurich, label: "Zurich, 47.377 N 8.542 E, 408 m (approximate centre)"}
+        - name: kind
+          type: string
+          description: The kind of the eclipse on Earth, not at the place; at Bern and Zurich every eclipse of 2001-2040 is partial.  # draft by Claude
+          categories:  # draft by Claude
+            - {value: total, label: total somewhere on Earth}
+            - {value: annular, label: annular somewhere on Earth}
+            - {value: partial, label: partial everywhere}
+            - {value: hybrid, label: hybrid (annular and total) somewhere on Earth}
+        - name: lat
+          type: number
+          unit: degree_north
+          description: Latitude of the place used in the computation.  # draft by Claude
+        - name: lon
+          type: number
+          unit: degree_east
+          description: Longitude of the place used in the computation.  # draft by Claude
+        - name: height
+          type: number
+          unit: m
+          description: Height of the place above sea level used in the computation.  # draft by Claude
+        - name: first_contact
+          type: datetime
+          description: Start of the partial eclipse at the place, UTC (the sun may still be below the horizon, see note). Accurate to about a minute.  # draft by Claude
+        - name: maximum
+          type: datetime
+          description: Instant of the largest eclipse at the place, UTC. Accurate to about a minute.  # draft by Claude
+        - name: last_contact
+          type: datetime
+          description: End of the partial eclipse at the place, UTC (the sun may have set, see note). Accurate to about a minute.  # draft by Claude
+        - name: magnitude
+          type: number
+          description: Fraction of the sun's diameter covered by the moon at the maximum.  # draft by Claude
+        - name: obscuration
+          type: number
+          # draft by Claude
+          description: >-
+            Fraction of the area of the sun's disc covered at the maximum, 0 to 1: the share of the
+            sunlight that the eclipse takes away at that instant (a magnitude of 0.75 covers 0.70
+            of the disc).
+        - name: sun_altitude_first
+          type: number
+          unit: degree
+          description: Height of the sun above the horizon at the first contact, geometric (without refraction); negative below the horizon.  # draft by Claude
+        - name: sun_altitude_max
+          type: number
+          unit: degree
+          description: Height of the sun at the maximum, geometric.  # draft by Claude
+        - name: sun_altitude_last
+          type: number
+          unit: degree
+          description: Height of the sun at the last contact, geometric.  # draft by Claude
+        - name: note
+          type: string
+          description: Empty, or what limits the view (the sun rises during the eclipse, or sets before its end), or that a contact needed the polynomials beyond the span of NASA's fit.  # draft by Claude
+        - name: elements_url
+          type: string
+          description: NASA's page of Besselian elements used for the row.  # draft by Claude
+adele:
+  format_version: 2
+  refresh:
+    every: P30D  # the table changes only if NASA changes its pages
+    lookback: P1D  # no time column: each fetch returns the whole table
+    horizon: PT0S
+  revisions: overwrite
+  # drafts by Claude
+  warnings:
+    - >-
+      The times are computed for two points (the centres of Bern and Zurich); elsewhere in
+      Switzerland they differ by a few minutes and the obscuration by a few hundredths. The
+      accuracy at the two points is about one minute.
+    - >-
+      An eclipse low on the horizon (2003-05-31, 2011-01-04, 2026-08-12, 2028-01-26, 2036-08-21,
+      2039-06-21) is partly before sunrise or after sunset: read the heights of the sun and the
+      note before you look for its effect on radiation or PV.
+  examples:
+    - question: Eclipses that cover at least a tenth of the sun at Bern with the sun at least 10 degrees high at the maximum?  # draft by Claude
+      sql: |
+        SELECT eclipse_date, kind, maximum, obscuration, sun_altitude_max
+        FROM solar_eclipses.local_circumstances
+        WHERE place = 'Bern' AND obscuration >= 0.1 AND sun_altitude_max >= 10
+        ORDER BY eclipse_date
+    - check: bern_2015_obscuration

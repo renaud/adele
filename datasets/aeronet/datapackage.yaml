@@ -1,0 +1,221 @@
+# Definitions (titles, descriptions, labels, warnings) are Renaud's (skills/add-dataset). Every
+# line marked "# draft by Claude" is a draft by Claude (WP5.8, 2026-11-16) until he changes or
+# confirms it. Structure (tables, keys, types, refresh) by Claude. Sources of the facts: the
+# docstring of fetch.py, and swissgrid_project/data/aerosol/README.md (2026-11-01).
+name: aeronet
+title: Aerosol optical depth measured by the sun photometers of AERONET at Davos, Payerne, Laegeren and Eriswil  # draft by Claude
+# draft by Claude
+description: >-
+  Every direct-sun measurement of the AERONET sun photometers (NASA, version 3) at the four Swiss
+  sites: the aerosol optical depth (AOD) at eight wavelengths and the Angstrom exponents (table
+  aod), and the split of the AOD at 500 nm into fine and coarse particles (table sda; the coarse
+  mode is the signal of desert dust). A point exists only when the photometer sees the sun, so
+  cloudy days have none. Level 1.5 is cloud-screened and comes within a day; level 2.0 adds the
+  final calibration and comes 1 to 2 years later. Both levels are kept, one row each.
+licenses:
+  - path: https://aeronet.gsfc.nasa.gov/new_web/data_usage.html
+    # draft by Claude: the policy page was not read (swissgrid project, 2026-11-01); the PIs are
+    # named in the header of each answer.
+    title: >-
+      AERONET data policy: cite AERONET and the principal investigator of each site (Davos: N.
+      Kouremeti, PMOD/WRC; Payerne: G. Martucci, MeteoSwiss; Laegeren: A. Damm-Reiser, University
+      of Zurich; Eriswil_TROPOS: P. Seifert, TROPOS).
+sources:
+  - title: AERONET version 3 web service (print_web_data_v3), direct sun AOD and SDA, levels 1.5 and 2.0, all points
+    path: https://aeronet.gsfc.nasa.gov/print_web_data_help_v3.html
+resources:
+  - name: aod
+    description: One row per site, level and measurement.  # draft by Claude
+    schema:
+      primaryKey: [site, level, valid_at]
+      fields:
+        - name: site
+          type: string
+          description: AERONET site.  # draft by Claude
+          categories:  # draft by Claude
+            - {value: Davos, label: "Davos, PMOD/WRC, 46.8128 N 9.8437 E, 1589 m, from 2001-07"}
+            - {value: Payerne, label: "Payerne, MeteoSwiss, 46.8124 N 6.9420 E, 491 m, from 2018-09"}
+            - {value: Laegeren, label: "Laegeren, 47.4783 N 8.3644 E, 763 m, 2003-08 to 2025-04, none in 2019-2022; level 2.0 only to 2014-10"}
+            - {value: Eriswil_TROPOS, label: "Eriswil, TROPOS, 47.0705 N 7.8729 E, 921 m, 2022-12 to 2024-03"}
+        - name: level
+          type: string
+          # draft by Claude
+          description: >-
+            Data level of AERONET. A measurement that exists in both levels has two rows.
+          categories:  # draft by Claude
+            - {value: "1.5", label: "cloud-screened, quality-controlled, may not have the final calibration; may change"}
+            - {value: "2.0", label: "cloud-screened, quality-assured, with the calibrations before and after the field period"}
+        - name: valid_at
+          type: datetime
+          description: Instant of the measurement, UTC (AERONET's date and time).  # draft by Claude
+        - name: aod_340
+          type: number
+          description: Aerosol optical depth at 340 nm (no unit).  # draft by Claude
+        - name: aod_380
+          type: number
+          description: Aerosol optical depth at 380 nm.  # draft by Claude
+        - name: aod_440
+          type: number
+          description: Aerosol optical depth at 440 nm.  # draft by Claude
+        - name: aod_500
+          type: number
+          description: Aerosol optical depth at 500 nm, the wavelength that most studies quote.  # draft by Claude
+        - name: aod_675
+          type: number
+          description: Aerosol optical depth at 675 nm.  # draft by Claude
+        - name: aod_870
+          type: number
+          description: Aerosol optical depth at 870 nm.  # draft by Claude
+        - name: aod_1020
+          type: number
+          description: Aerosol optical depth at 1020 nm.  # draft by Claude
+        - name: aod_1640
+          type: number
+          description: Aerosol optical depth at 1640 nm; empty where the instrument has no such channel.  # draft by Claude
+        - name: precipitable_water
+          type: number
+          unit: cm
+          description: Water vapour in the column above the site, as liquid water (935 nm channel).  # draft by Claude
+        - name: ae_440_870
+          type: number
+          # draft by Claude
+          description: >-
+            Angstrom exponent between 440 and 870 nm: about 1.4 for fine particles (smoke,
+            pollution), below about 0.5 for coarse particles (desert dust).
+        - name: ae_380_500
+          type: number
+          description: Angstrom exponent between 380 and 500 nm.  # draft by Claude
+        - name: ae_440_675
+          type: number
+          description: Angstrom exponent between 440 and 675 nm.  # draft by Claude
+        - name: ae_500_870
+          type: number
+          description: Angstrom exponent between 500 and 870 nm.  # draft by Claude
+        - name: ae_340_440
+          type: number
+          description: Angstrom exponent between 340 and 440 nm.  # draft by Claude
+        - name: solar_zenith_angle
+          type: number
+          unit: degree
+          description: Angle of the sun from the vertical at valid_at, computed by AERONET.  # draft by Claude
+        - name: air_mass
+          type: number
+          description: Optical air mass at valid_at (1 with the sun overhead).  # draft by Claude
+        - name: instrument
+          type: integer
+          description: AERONET's number of the photometer; it changes when an instrument is swapped for calibration.  # draft by Claude
+  - name: sda
+    description: One row per site, level and measurement of the spectral deconvolution (SDA, version 4.1).  # draft by Claude
+    schema:
+      primaryKey: [site, level, valid_at]
+      fields:
+        - name: site
+          type: string
+          description: AERONET site, as in aod.  # draft by Claude
+          categories:  # draft by Claude
+            - {value: Davos, label: "Davos, PMOD/WRC, 46.8128 N 9.8437 E, 1589 m, from 2001-07"}
+            - {value: Payerne, label: "Payerne, MeteoSwiss, 46.8124 N 6.9420 E, 491 m, from 2018-09"}
+            - {value: Laegeren, label: "Laegeren, 47.4783 N 8.3644 E, 763 m, 2003-08 to 2025-04, none in 2019-2022; level 2.0 only to 2014-10"}
+            - {value: Eriswil_TROPOS, label: "Eriswil, TROPOS, 47.0705 N 7.8729 E, 921 m, 2022-12 to 2024-03"}
+        - name: level
+          type: string
+          description: Data level of AERONET, as in aod.  # draft by Claude
+          categories:  # draft by Claude
+            - {value: "1.5", label: "cloud-screened, quality-controlled, may not have the final calibration; may change"}
+            - {value: "2.0", label: "cloud-screened, quality-assured, with the calibrations before and after the field period"}
+        - name: valid_at
+          type: datetime
+          description: Instant of the measurement, UTC; the same instants as in aod.  # draft by Claude
+        - name: total_aod_500
+          type: number
+          description: Total aerosol optical depth at 500 nm, fine_aod_500 + coarse_aod_500.  # draft by Claude
+        - name: fine_aod_500
+          type: number
+          description: Optical depth of the fine mode at 500 nm (smoke, pollution).  # draft by Claude
+        - name: coarse_aod_500
+          type: number
+          description: Optical depth of the coarse mode at 500 nm (desert dust, sea salt, also thin cirrus that the cloud screening kept).  # draft by Claude
+        - name: fine_mode_fraction_500
+          type: number
+          description: fine_aod_500 / total_aod_500, 0 to 1.  # draft by Claude
+        - name: fit_error_total_aod_500
+          type: number
+          description: Error of the second-order fit of the AOD spectrum at 500 nm.  # draft by Claude
+        - name: rmse_fine_aod_500
+          type: number
+          description: Uncertainty (RMSE) of fine_aod_500.  # draft by Claude
+        - name: rmse_coarse_aod_500
+          type: number
+          description: Uncertainty (RMSE) of coarse_aod_500.  # draft by Claude
+        - name: rmse_fine_mode_fraction_500
+          type: number
+          description: Uncertainty (RMSE) of fine_mode_fraction_500.  # draft by Claude
+        - name: ae_total_500
+          type: number
+          description: Angstrom exponent of the total AOD at 500 nm.  # draft by Claude
+        - name: ae_total_curvature_500
+          type: number
+          description: Derivative of the Angstrom exponent with the logarithm of the wavelength, total AOD, at 500 nm.  # draft by Claude
+        - name: ae_fine_500
+          type: number
+          description: Angstrom exponent of the fine mode at 500 nm.  # draft by Claude
+        - name: ae_fine_curvature_500
+          type: number
+          description: Derivative of the Angstrom exponent with the logarithm of the wavelength, fine mode, at 500 nm.  # draft by Claude
+        - name: solar_zenith_angle
+          type: number
+          unit: degree
+          description: Angle of the sun from the vertical at valid_at.  # draft by Claude
+        - name: air_mass
+          type: number
+          description: Optical air mass at valid_at.  # draft by Claude
+        - name: instrument
+          type: integer
+          description: AERONET's number of the photometer, as in aod.  # draft by Claude
+adele:
+  format_version: 2
+  refresh:
+    every: P1D
+    # Proposal by Claude: level 2.0 comes when an instrument is calibrated after its field period,
+    # 13 to 20 months after the measurement (Davos and Payerne, 2026-11-01). 800 days catch a
+    # release of up to 26 months; about 50 requests and 1 minute per run.
+    lookback: P800D
+    horizon: P0D
+    max_window: P366D
+    timeout: PT30M
+  # Proposal by Claude: level 1.5 is revised for its last one or two days (247 points at Davos
+  # between 2026-11-01 and 2026-11-16, no point removed); append-only keeps what was known when.
+  revisions: append-only
+  # drafts by Claude
+  warnings:
+    - >-
+      A measurement needs the sun in front of the photometer: days with thick cloud have no
+      point (Davos has points on 56 % of the days of 2015-2026, Payerne on 47 %), and dust under a
+      cloud deck is missing. A missing AOD is not a low AOD. A daily mean is a mean of the clear
+      moments of the day, mostly in the morning (Davos: the points sit 10 to 25 minutes before
+      solar noon).
+    - >-
+      Level 2.0 comes 1 to 2 years after the measurement; the latest months exist only at level
+      1.5. Where both levels exist, AOD at 500 nm differs by at most 0.008 (Davos) and 0.000
+      (Payerne). For one value per measurement, take level 2.0 where it exists, else 1.5.
+    - >-
+      The number of points per day changed with the instruments: about 22 per clear day at Davos
+      in 2015-2019, 45 to 56 in 2022-2025, 75 in 2026 (median spacing 11, 5 and 3 minutes). Average
+      per day before comparing years.
+    - >-
+      Laegeren has level 2.0 only up to 2014-10-24, and no point at all in 2019-2022 and after
+      2025-04-09.
+    - >-
+      The SDA (table sda) comes about a month after the AOD at level 1.5.
+  examples:
+    - question: Daily mean AOD at 500 nm and number of points at Davos, level 2.0 where it exists, else 1.5, in March 2022 (UTC days)?  # draft by Claude
+      sql: |
+        WITH best AS (
+          SELECT * FROM aeronet.aod a
+          WHERE site = 'Davos' AND valid_at >= TIMESTAMPTZ '2022-03-01 00:00:00Z' AND valid_at < TIMESTAMPTZ '2022-04-01 00:00:00Z'
+            AND (level = '2.0' OR NOT EXISTS (SELECT 1 FROM aeronet.aod b WHERE b.site = a.site AND b.valid_at = a.valid_at AND b.level = '2.0'))
+        )
+        SELECT CAST(valid_at AT TIME ZONE 'UTC' AS DATE) AS day, round(avg(aod_500), 3) AS aod_500, count(aod_500) AS points
+        FROM best GROUP BY 1 ORDER BY 1
+    - check: davos_20220316_coarse_mode
+    - check: davos_20220315_no_point

@@ -54,6 +54,12 @@ When a review or a QA question finds a trap that is not listed here, add it.
 - Does the source refuse requests when it is busy? ENTSO-E answered HTTP 599 ("Unable to access
   service within time limit") to one request in about 300 while four backfills shared one token
   (2026-11-15): retry an answer 5xx before failing the window.
+- Does the source rename its files? EBAS gives each revision a new file name, and its
+  near-real-time files got a new name every few hours (2026-11-16: the file of 12:10 UTC was gone
+  at 16:30). Read the list at each fetch, and read it again when a file is gone.
+- Is every file whole? MeteoSwiss's archive files of two satellite products for May 2026 have
+  720 of 744 time stamps missing and their hours in another order (found 2026-11-16). Check each
+  file's time axis against the span in its name before reading the values by position.
 
 ## Values
 
@@ -67,6 +73,10 @@ When a review or a QA question finds a trap that is not listed here, add it.
 - Currency, and whether it changed.
 - Missing against zero: does the source write 0, an empty cell, or a sentinel (-999, 9999)
   when a value is missing?
+- Does the reader mask the missing value? The swissgrid project's extract of MeteoSwiss's
+  satellite grid held inf in 1,734 rows of 58 hours: cells without a value that its reader did
+  not mask became inf in the block means (found 2026-11-16). Set to null anything not finite or
+  outside the physical range.
 - Preliminary against final values: are recent values provisional?
 
 ## Keys and codes
@@ -79,6 +89,9 @@ When a review or a QA question finds a trap that is not listed here, add it.
   except in 2025, where 24,782 of 35,040 quarter-hours differ; Swissgrid's figures agree with
   DE. Asking both would also count the border twice.
 - Does a total row sit among the detail rows (e.g. a zone "EU" next to the countries)?
+- Do the channels of one series differ between files? EBAS's aethalometer: 520 nm at level 2,
+  525 nm at level 1.5; the exact wavelengths of a sun photometer differ per file (367.5 to 368.6
+  nm for the nominal 368). Key on the nominal value and keep the exact one in a column.
 - Is the total the sum of its parts? ENTSO-E wind and solar forecasts (measured 2026-11-15): IT
   equals the sum of its zones, but DE_LU's day-ahead solar and onshore wind exceed the sum of
   the four German TSO areas (Luxembourg; Austria in DE_AT_LU), while its intraday forecast
@@ -87,6 +100,9 @@ When a review or a QA question finds a trap that is not listed here, add it.
 ## Revisions and coverage
 
 - Does the source revise past values? Until how long after delivery?
+- Is a daily file the same as the archive that replaces it? Measure it per product: MeteoSwiss's
+  satellite daily files equal the monthly archive, while its daily relative sunshine changes by
+  up to 8 percentage points in the monthly file (2026-11-16).
 - Gaps: periods without data, and whether the source fills them later.
 - Did the definition or the method change at some date (a break in the series)?
 - Is a value stuck? ENTSO-E's FR offshore wind forecast holds exactly 240 MW for five days

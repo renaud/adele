@@ -1,0 +1,235 @@
+# Definitions (titles, descriptions, labels, warnings) are Renaud's (skills/add-dataset). Every
+# line marked "# draft by Claude" is a draft by Claude (WP5.8, 2026-11-16) until he changes or
+# confirms it. Structure (tables, keys, types, refresh) by Claude. Sources of the facts: the
+# docstring of fetch.py, and swissgrid_project/data/aerosol/README.md (2026-10-31/11-01).
+name: ebas_aerosol
+title: Aerosol optical depth at Davos and Jungfraujoch, and aerosol scattering and absorption at Jungfraujoch, per hour (EBAS)  # draft by Claude
+# draft by Claude
+description: >-
+  Hourly aerosol series from EBAS, the database of the WMO World Data Centre for Aerosol (NILU).
+  Table aod: the aerosol optical depth of the GAW-PFR sun photometers of PMOD/WRC at Davos (from
+  2004) and Jungfraujoch (from 2014), at four wavelengths, in the hours with the sun clear in front
+  of the instrument (level 2). Tables scattering and absorption: the light scattering
+  (nephelometers) and absorption (aethalometer AE33) of the dry aerosol measured in the air at
+  Jungfraujoch by the Paul Scherrer Institut, from 2010 and 2015, at level 2 (checked by PSI, about
+  a year later) and level 1.5 (near real time, unchecked), with the PSI's flag for Saharan dust.
+licenses:
+  - name: CC-BY-4.0
+    path: https://creativecommons.org/licenses/by/4.0/
+    # draft by Claude: the licence is stated in every file (ebas_data_license); the originators from
+    # the files' metadata (swissgrid project).
+    title: >-
+      CC BY 4.0 (each file). Cite EBAS (NILU) and the originators: PMOD/WRC, World Optical Depth
+      Research and Calibration Center, Davos (sun photometers); Paul Scherrer Institut, Laboratory of
+      Atmospheric Chemistry (Jungfraujoch in-situ).
+sources:
+  - title: EBAS THREDDS catalog (file list), read at each fetch; files read through OPeNDAP
+    path: https://thredds.nilu.no/thredds/catalog/ebas/catalog.html
+resources:
+  - name: aod
+    description: One row per station, sun photometer, wavelength and hour with a valid optical depth (level 2).  # draft by Claude
+    schema:
+      primaryKey: [station, instrument, wavelength, delivery_start]
+      fields:
+        - name: station
+          type: string
+          description: The station.  # draft by Claude
+          categories:  # draft by Claude
+            - {value: Davos, label: "Davos, EBAS station CH0006C, 1589 m"}
+            - {value: Jungfraujoch, label: "Jungfraujoch, EBAS station CH0001G, 3578 m"}
+        - name: instrument
+          type: string
+          # draft by Claude
+          description: >-
+            EBAS name of the sun photometer. In 2015 two instruments ran at Davos (PFR-N_DAV and
+            PFR-N_DAV_27): their rows are not merged; filter on one before averaging.
+          categories:  # draft by Claude
+            - {value: PMOD-WRC_PFR-N_DAV, label: GAW-PFR sun photometer of PMOD/WRC at Davos}
+            - {value: PMOD-WRC_PFR-N_DAV_27, label: "a second GAW-PFR at Davos, 2015 only"}
+            - {value: PMOD-WRC_PFR-N_JFJ, label: GAW-PFR sun photometer of PMOD/WRC at Jungfraujoch}
+        - name: wavelength
+          type: integer
+          unit: nm
+          description: Nominal wavelength, 368, 412, 500 or 862 nm; the file's exact value is in wavelength_exact.  # draft by Claude
+        - name: delivery_start
+          type: datetime
+          # draft by Claude
+          description: >-
+            Start of the averaging interval, UTC. In the older files (Davos to 2021, Jungfraujoch
+            to 2016) the intervals last 59 minutes and start at hh:30 (08:30 to 09:29); later they
+            are whole hours (see resolution). For a join on the hour, a bin from hh:30 is centred
+            on the next whole hour.
+        - name: resolution
+          type: string
+          description: Length of the interval, PT59M (Davos to 2021, Jungfraujoch to 2016) or PT1H.  # draft by Claude
+          categories:  # draft by Claude
+            - {value: PT59M, label: "59 minutes from hh:30"}
+            - {value: PT1H, label: one hour}
+        - name: aod
+          type: number
+          # draft by Claude
+          description: >-
+            Aerosol optical depth (no unit), mean of the samples of the interval. A 0 means below
+            the detection limit of 0.001, not a measured zero.
+        - name: aod_median
+          type: number
+          description: Median of the samples of the interval.  # draft by Claude
+        - name: aod_stddev
+          type: number
+          description: Standard deviation of the samples of the interval.  # draft by Claude
+        - name: samples
+          type: number
+          description: Number of samples in the interval, as EBAS gives it (a mean, so it can be fractional).  # draft by Claude
+        - name: wavelength_exact
+          type: number
+          unit: nm
+          description: The wavelength of the instrument in that file, e.g. 367.5 to 368.6 for the nominal 368.  # draft by Claude
+        - name: flags
+          type: string
+          description: EBAS flag codes of the value, separated by commas; empty when none.  # draft by Claude
+  - name: scattering
+    description: One row per nephelometer, level, wavelength and hour at Jungfraujoch.  # draft by Claude
+    schema:
+      primaryKey: [station, instrument, level, wavelength, delivery_start]
+      fields:
+        - name: station
+          type: string
+          description: The station; only Jungfraujoch.  # draft by Claude
+          categories:  # draft by Claude
+            - {value: Jungfraujoch, label: "Jungfraujoch, EBAS station CH0001G, 3578 m"}
+        - name: instrument
+          type: string
+          description: EBAS name of the nephelometer.  # draft by Claude
+          categories:  # draft by Claude
+            - {value: TSI_3563_JFJ_dry, label: "TSI 3563 nephelometer of PSI, dry aerosol, 450, 550 and 700 nm"}
+            - {value: ne300_jfj, label: "NE300 nephelometer of PSI, 450, 525 and 635 nm, from 2026-10-19"}
+        - name: level
+          type: string
+          description: EBAS data level.  # draft by Claude
+          categories:  # draft by Claude
+            - {value: "2", label: "checked by the originator; comes about a year later"}
+            - {value: "1.5", label: "near real time, not checked, rounded to 0.01 1/Mm"}
+        - name: wavelength
+          type: integer
+          unit: nm
+          description: Wavelength of the measurement.  # draft by Claude
+        - name: delivery_start
+          type: datetime
+          description: Start of the hour, UTC.  # draft by Claude
+        - name: resolution
+          type: string
+          description: Length of the interval; PT1H for every file so far.  # draft by Claude
+          categories:  # draft by Claude
+            - {value: PT59M, label: "59 minutes"}
+            - {value: PT1H, label: one hour}
+        - name: scattering
+          type: number
+          unit: 1/Mm
+          # draft by Claude
+          description: >-
+            Light scattering coefficient of the dry aerosol, hourly mean, at 0 degC and 1013.25 hPa
+            (not at the station's pressure of about 655 hPa). Small negative values in clean air
+            are instrument noise, kept as served.
+        - name: backscattering
+          type: number
+          unit: 1/Mm
+          description: Light backscattering coefficient, hourly mean, same conditions.  # draft by Claude
+        - name: flags
+          type: string
+          description: EBAS flag codes of the scattering value, separated by commas; empty when none.  # draft by Claude
+        - name: sahara_dust_flag
+          type: boolean
+          # draft by Claude
+          description: >-
+            True when the flags hold 410 "Sahara dust event", set by the originator. Set in some
+            years only (2015-2018, 2021-2023) and never at level 1.5: true means dust, false does
+            not mean no dust.
+  - name: absorption
+    description: One row per aethalometer, level, wavelength and hour at Jungfraujoch.  # draft by Claude
+    schema:
+      primaryKey: [station, instrument, level, wavelength, delivery_start]
+      fields:
+        - name: station
+          type: string
+          description: The station; only Jungfraujoch.  # draft by Claude
+          categories:  # draft by Claude
+            - {value: Jungfraujoch, label: "Jungfraujoch, EBAS station CH0001G, 3578 m"}
+        - name: instrument
+          type: string
+          description: EBAS name of the aethalometer.  # draft by Claude
+          categories:  # draft by Claude
+            - {value: Magee_AE33_JFJ, label: "Magee AE33 aethalometer of PSI, 7 wavelengths"}
+        - name: level
+          type: string
+          description: EBAS data level.  # draft by Claude
+          categories:  # draft by Claude
+            - {value: "2", label: "checked by the originator; comes about a year later"}
+            - {value: "1.5", label: "near real time, not checked, rounded to 0.01 1/Mm"}
+        - name: wavelength
+          type: integer
+          unit: nm
+          description: Wavelength of the measurement; 520 nm at level 2 is 525 nm at level 1.5.  # draft by Claude
+        - name: delivery_start
+          type: datetime
+          description: Start of the hour, UTC.  # draft by Claude
+        - name: resolution
+          type: string
+          description: Length of the interval; PT1H for every file so far.  # draft by Claude
+          categories:  # draft by Claude
+            - {value: PT59M, label: "59 minutes"}
+            - {value: PT1H, label: one hour}
+        - name: absorption
+          type: number
+          unit: 1/Mm
+          # draft by Claude
+          description: >-
+            Light absorption coefficient of the aerosol, hourly mean. The multiple-scattering
+            correction changed in 2021 and 2022 (AE33 metadata): values before and after are not
+            on the same scale.
+        - name: flags
+          type: string
+          description: EBAS flag codes of the absorption value, separated by commas; empty when none.  # draft by Claude
+        - name: sahara_dust_flag
+          type: boolean
+          description: True when the flags hold 410 "Sahara dust event", as in scattering.  # draft by Claude
+adele:
+  format_version: 2
+  resolution:  # a resolution column per row: the PFR files before 2022 use 59-minute bins
+    - {from: "2004-01-01", value: PT1H}
+  refresh:
+    every: P1D  # the near-real-time files are rewritten every few hours
+    # Proposal by Claude: level 2 of a year comes in the middle of the next year (the files of
+    # 2025 were revised in April to June 2026). 550 days catch it; through OPeNDAP a run reads
+    # only these days (about 18 files opened, the 7 MB catalog, about 1 minute).
+    lookback: P550D
+    horizon: P0D
+    max_window: P366D
+    timeout: PT30M
+  revisions: overwrite
+  # drafts by Claude
+  warnings:
+    - >-
+      The sun photometers measure only with the sun clear in front of them: 247 to 1,417 hours a
+      year at Davos, 364 to 1,047 at Jungfraujoch. Hazy and cloudy days, often the dust days, have
+      no value. A missing AOD is not a low AOD.
+    - >-
+      Gaps: no Davos AOD in 2020, no Jungfraujoch AOD in 2019, no scattering in 2011 and 2012, no
+      AE33 level 2 in 2019 and 2020; the AOD of the current year comes only with level 2, in the
+      following year.
+    - >-
+      Level 1.5 (the current year) is not checked by PSI and is rounded to 0.01 1/Mm; its median
+      scattering of January to September 2026 is 36 % above 2025. Do not compare counts or
+      medians of level 1.5 with level 2.
+    - >-
+      The scattering at 550 nm rises from a yearly median of 0.5-1.3 1/Mm in 2015-2022 to 2.5-3.9
+      in 2023-2025 with the same instrument; whether the air or the instrument changed is not
+      known.
+  examples:
+    - question: Hours with the PSI's Saharan dust flag at Jungfraujoch per year, level 2, scattering at 550 nm?  # draft by Claude
+      sql: |
+        SELECT year(delivery_start AT TIME ZONE 'UTC') AS year, count(*) FILTER (WHERE sahara_dust_flag) AS dust_hours, count(*) AS hours
+        FROM ebas_aerosol.scattering
+        WHERE instrument = 'TSI_3563_JFJ_dry' AND level = '2' AND wavelength = 550
+        GROUP BY 1 ORDER BY 1
+    - check: jfj_2017_median
+    - check: jfj_2017_availability

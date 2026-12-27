@@ -251,6 +251,8 @@ its Web-API, which needs an account.
 5. **One dataset or several** for the rows that hold several tables (MeteoSwiss lists, EBAS,
    AERONET, the satellite products, ERA5 and CAMS), and whether `pronovo_capacity` goes into the
    dataset of `pronovo_15min`.
+   WP5.8 (Claude's choice, 2026-11-16, for Renaud to review): one dataset per source, several
+   tables each: `ebas_aerosol` (3), `aeronet` (2), `meteoswiss_satellite` (4, with SrelD).
 6. **`forecast_versions` overlaps two other datasets.** With `append-only`, `entsoe_load` (A65)
    already keeps each version of the day-ahead load forecast that a fetch sees, and CH
    `ws_forecast` (A69) would keep each version of the PV forecast. Is `forecast_versions` still a
@@ -323,3 +325,21 @@ Built by Claude on 2026-11-16 (`docs/work-packages/WP5.6-bfe-pv.md`):
   the run time, `revisions: none`, each run kept whole from adele's first fetch on).
 - SolarEdge: dropped by Renaud (no API key for the site; not needed).
 - Checks: 3 for the register (SRF, 2025-03-04), none found for the estimate and the forecast.
+
+### 2026-11-16, WP5.8 in the worktree `wp5.8`
+
+Built by Claude (2026-11-16), four datasets, backfilled on the Mac:
+
+- `meteoswiss_satellite`: hourly sis, sisdif, cfc and daily SrelD at the 158 SwissMetNet
+  station cells and over 180 blocks of 0.25 degree, from 2004, `overwrite`. No published figure
+  found for checks.
+- `aeronet`: every point of the four Swiss sites, levels 1.5 and 2.0, from 2001, `append-only`;
+  13 checks from AERONET's own daily averages.
+- `ebas_aerosol`: GAW-PFR AOD at Davos and Jungfraujoch, scattering and absorption at
+  Jungfraujoch (levels 2 and 1.5), from 2004, `overwrite`; 20 checks from Laj et al. 2020.
+- `solar_eclipses` (the inventory's `eclipses.csv`): computed by `fetch.py` from NASA's
+  Besselian elements, 2001-2040, a table without a time column; 18 checks.
+- The 12 choices, the findings (the satellite stamps the start of the hour; SrelD is revised in
+  the month's file; Laegeren has level 2.0 up to 2014): `docs/work-packages/WP5.8-satellite-aerosols-eclipses.md`.
+- Left: Renaud's review of the definitions (drafts by Claude, WP7) and of choices 2, 3, 4, 7, 8, 12;
+  checks for the satellite; the backfill on the server after WP1.

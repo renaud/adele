@@ -1,0 +1,224 @@
+# Definitions (titles, descriptions, labels, warnings) are Renaud's (skills/add-dataset). Every
+# line marked "# draft by Claude" is a draft by Claude (WP5.8, 2026-11-16) until he changes or
+# confirms it. Structure (tables, keys, types, refresh) by Claude. Sources of the facts: the
+# docstring of fetch.py (measured 2026-11-16).
+name: meteoswiss_satellite
+title: Satellite radiation and cloud cover per hour, and relative sunshine per day, at the SwissMetNet stations and over blocks of 0.25 degree (MeteoSwiss)  # draft by Claude
+# draft by Claude
+description: >-
+  An extract of two gridded products of MeteoSwiss. From the satellite-derived grid (MSG/SEVIRI,
+  CM SAF software, cells of 1/48 degree, about 1.6 x 2.3 km): the global radiation (sis), its
+  diffuse part (sisdif) and the cloud fractional cover (cfc) per hour, from 2004. From the
+  surface-derived grid (1 km, Switzerland only): the relative sunshine duration per day (srel),
+  which combines stations and satellite. Each product is given at the cell of each SwissMetNet
+  station (tables *_at_stations) and as the mean over blocks of 0.25 degree (tables *_by_block).
+  The full grids are not in adele.
+licenses:
+  - name: CC-BY-4.0
+    path: https://creativecommons.org/licenses/by/4.0/
+    title: 'CC BY 4.0. Credit: "Source: MeteoSwiss" (https://opendatadocs.meteoswiss.ch/general/terms-of-use)'
+sources:
+  - title: MeteoSwiss open data, STAC collection ch.meteoschweiz.ogd-satellite-derived-grid
+    path: https://data.geo.admin.ch/api/stac/v1/collections/ch.meteoschweiz.ogd-satellite-derived-grid
+  - title: MeteoSwiss open data, STAC collection ch.meteoschweiz.ogd-surface-derived-grid (SrelD)
+    path: https://data.geo.admin.ch/api/stac/v1/collections/ch.meteoschweiz.ogd-surface-derived-grid
+  - title: The SwissMetNet stations, ogd-smn_meta_stations.csv (which cells are extracted)
+    path: https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/ogd-smn_meta_stations.csv
+resources:
+  - name: satellite_at_stations
+    description: One row per SwissMetNet station and hour, the values of the satellite cell that holds the station.  # draft by Claude
+    schema:
+      primaryKey: [station, delivery_start]
+      fields:
+        - name: station
+          type: string
+          description: Abbreviation of the SwissMetNet station, e.g. BER, the code of the other MeteoSwiss datasets.  # draft by Claude
+        - name: delivery_start
+          type: datetime
+          # draft by Claude
+          description: >-
+            Start of the hour, UTC. The value covers [delivery_start, delivery_start + 1 h). The
+            files stamp the start of the hour (measured against station radiation, fetch.py).
+        - name: sis
+          type: number
+          unit: W/m2
+          # draft by Claude
+          description: >-
+            Global radiation on a horizontal surface (Surface Incoming Shortwave), mean over the
+            hour, from the satellite. 0 at night.
+        - name: sisdif
+          type: number
+          unit: W/m2
+          description: The diffuse part of sis, mean over the hour. 0 at night.  # draft by Claude
+        - name: cfc
+          type: number
+          unit: "%"
+          # draft by Claude
+          description: >-
+            Cloud fractional cover of the hour, 0 (clear) to 100 (overcast), whole numbers at a
+            cell. Given also at night.
+        - name: cell_lat
+          type: number
+          unit: degree_north
+          description: Latitude of the centre of the satellite cell that holds the station.  # draft by Claude
+        - name: cell_lon
+          type: number
+          unit: degree_east
+          description: Longitude of the centre of the satellite cell that holds the station.  # draft by Claude
+  - name: satellite_by_block
+    description: One row per block of 0.25 x 0.25 degree and hour, the mean over the 144 satellite cells of the block (84 in the northern row).  # draft by Claude
+    schema:
+      primaryKey: [block, delivery_start]
+      fields:
+        - name: block
+          type: string
+          # draft by Claude
+          description: >-
+            The block, named after its south-west corner, e.g. 46.75N_7.25E for latitude 46.75 to
+            47.00 and longitude 7.25 to 7.50.
+        - name: delivery_start
+          type: datetime
+          description: Start of the hour, UTC, as in satellite_at_stations.  # draft by Claude
+        - name: sis
+          type: number
+          unit: W/m2
+          description: Global radiation as in satellite_at_stations, mean over the cells of the block; empty when a cell has no value.  # draft by Claude
+        - name: sisdif
+          type: number
+          unit: W/m2
+          description: Diffuse radiation as in satellite_at_stations, mean over the cells of the block; empty when a cell has no value.  # draft by Claude
+        - name: cfc
+          type: number
+          unit: "%"
+          description: Cloud fractional cover as in satellite_at_stations, mean over the cells of the block; empty when a cell has no value.  # draft by Claude
+        - name: lat_min
+          type: number
+          unit: degree_north
+          description: Southern edge of the block; the block spans lat_min to lat_min + 0.25.  # draft by Claude
+        - name: lon_min
+          type: number
+          unit: degree_east
+          description: Western edge of the block; the block spans lon_min to lon_min + 0.25.  # draft by Claude
+        - name: n_cells
+          type: integer
+          description: Satellite cells in the block whose centre lies in it, 144 (12 x 12), or 84 in the northern row (latitude 47.75), where the grid ends at 47.875.  # draft by Claude
+  - name: relative_sunshine_at_stations
+    description: One row per SwissMetNet station and day, the relative sunshine of the 1 km cell that holds the station.  # draft by Claude
+    adele:
+      resolution:
+        - {from: "2004-01-01", value: P1D}
+    schema:
+      primaryKey: [station, delivery_start]
+      fields:
+        - name: station
+          type: string
+          description: Abbreviation of the SwissMetNet station, as in satellite_at_stations.  # draft by Claude
+        - name: delivery_start
+          type: datetime
+          # draft by Claude
+          description: >-
+            The day, as 00:00 UTC of that day; the value covers the UTC day. In Switzerland the
+            sun never shines between 23:00 and 01:00 UTC, so the UTC day and the local day hold the
+            same sunshine.
+        - name: srel
+          type: number
+          unit: "%"
+          # draft by Claude
+          description: >-
+            Relative sunshine duration of the day: the sunshine duration as a share of the longest
+            possible at that place (0 to 100). MeteoSwiss computes it from stations and satellite
+            (Frei et al. 2015). A station whose cell lies outside Switzerland has no row.
+        - name: cell_east
+          type: number
+          unit: m
+          description: Easting (LV95) of the centre of the 1 km cell that holds the station.  # draft by Claude
+        - name: cell_north
+          type: number
+          unit: m
+          description: Northing (LV95) of the centre of the 1 km cell that holds the station.  # draft by Claude
+  - name: relative_sunshine_by_block
+    description: One row per block of 0.25 x 0.25 degree and day, the mean relative sunshine over the 1 km cells of the block that lie in Switzerland.  # draft by Claude
+    adele:
+      resolution:
+        - {from: "2004-01-01", value: P1D}
+    schema:
+      primaryKey: [block, delivery_start]
+      fields:
+        - name: block
+          type: string
+          description: The block, named after its south-west corner, as in satellite_by_block.  # draft by Claude
+        - name: delivery_start
+          type: datetime
+          description: The day, as 00:00 UTC of that day, as in relative_sunshine_at_stations.  # draft by Claude
+        - name: srel
+          type: number
+          unit: "%"
+          description: Relative sunshine duration as in relative_sunshine_at_stations, mean over the cells of the block with a value.  # draft by Claude
+        - name: lat_min
+          type: number
+          unit: degree_north
+          description: Southern edge of the block.  # draft by Claude
+        - name: lon_min
+          type: number
+          unit: degree_east
+          description: Western edge of the block.  # draft by Claude
+        - name: n_cells
+          type: integer
+          # draft by Claude
+          description: >-
+            The 1 km cells with a value that the mean covers: up to about 530 for a block inside
+            Switzerland, fewer at the border.
+adele:
+  format_version: 2
+  resolution:  # the hourly tables; the daily tables set their own
+    - {from: "2004-01-01", value: PT1H}
+  refresh:
+    every: P1D  # the files of a day appear the next day at about 12:20 UTC
+    # Proposal by Claude: a day without a daily file comes only with its month's archive file,
+    # which appears up to 57 days later (sis of the 1st of a month: 26 days after the month's end);
+    # SrelD is revised in the month's file, which appears about as late. 60 days catch both.
+    # About 60 small files and 2 to 5 monthly files of 72 MB per run (measured below).
+    lookback: P60D
+    horizon: P0D
+    max_window: P366D  # one piece per scheduled run; a backfill by year downloads each year's SrelD file once
+    timeout: PT30M
+  revisions: overwrite  # the daily satellite file equals the archive; SrelD's revision is kept as the latest value
+  # drafts by Claude
+  warnings:
+    - >-
+      A satellite value is the mean over a cell of about 1.6 x 2.3 km, not a measurement at a
+      point: at a station it differs from the station's radiation, most in the mountains and with
+      snow on the ground (hourly RMSE about 90 W/m2 against the station's GHI, 2019-2026).
+    - >-
+      The blocks of satellite_by_block cover the whole box of the grid, also France, Germany,
+      Italy and Austria; the blocks of relative_sunshine_by_block average only the cells in
+      Switzerland. A border block of the two tables does not cover the same area.
+    - >-
+      The days of the last two months can have holes: a day without MeteoSwiss's daily file comes
+      only with the month's file, up to 57 days later (two such days in September to November
+      2026). A day of the satellite tables has rows only when MeteoSwiss's files of all three
+      products exist for it; an hour that one file lacks leaves that value empty.
+    - >-
+      May 2026 has no row in the satellite tables: MeteoSwiss's archive files of sisdif and cfc for
+      that month are broken (most of their time stamps are missing). The relative sunshine of May
+      2026 is there.
+    - >-
+      The relative sunshine of the last two months can still change when MeteoSwiss publishes the
+      month's file, about 26 days after the month: at the station cells of 2026-09-17 to 30 by a
+      median of 0.04 and up to 8.3 percentage points (90 % of the changes below 0.55). adele keeps
+      only the latest value.
+  examples:
+    - question: Hourly satellite global radiation and cloud cover at the cell of Payerne (PAY) on 2026-09-20 (UTC)?  # draft by Claude
+      sql: |
+        SELECT delivery_start, sis, sisdif, cfc
+        FROM meteoswiss_satellite.satellite_at_stations
+        WHERE station = 'PAY' AND delivery_start >= TIMESTAMPTZ '2026-09-20 00:00:00Z' AND delivery_start < TIMESTAMPTZ '2026-09-21 00:00:00Z'
+        ORDER BY delivery_start
+    - question: Daily mean of the satellite global radiation per block, and the relative sunshine of the same block, on 2025-06-21 (UTC day)?  # draft by Claude
+      sql: |
+        SELECT h.block, round(avg(h.sis), 1) AS sis_daily_mean, any_value(d.srel) AS srel
+        FROM meteoswiss_satellite.satellite_by_block AS h
+        LEFT JOIN meteoswiss_satellite.relative_sunshine_by_block AS d
+          ON d.block = h.block AND d.delivery_start = TIMESTAMPTZ '2025-06-21 00:00:00Z'
+        WHERE h.delivery_start >= TIMESTAMPTZ '2025-06-21 00:00:00Z' AND h.delivery_start < TIMESTAMPTZ '2025-06-22 00:00:00Z'
+        GROUP BY 1 ORDER BY 1

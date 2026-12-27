@@ -1,0 +1,201 @@
+# Published figures that this dataset must reproduce: Laj et al. 2020, "A global analysis of
+# climate-relevant aerosol properties retrieved from the network of Global Atmosphere Watch (GAW)
+# near-surface observatories", AMT 13, 4353-4392, doi:10.5194/amt-13-4353-2020, supplement Table
+# S2, row "JFJ TSI 3563": hourly scattering at 550 nm from EBAS, reference year 2017, at 273.15 K
+# and 1013.25 hPa, availability and median, 10th and 90th percentile per year and season. Found by
+# a research agent on 2026-11-16, compared with adele the same day by
+# qa/tools/published_check_ebas.py (notes: qa/published_figures_ebas_aerosol.md).
+#
+# Conventions: level 2 of the TSI 3563 at 550 nm; UTC; seasons DJF = January, February and
+# December 2017 (the only reading that gives their 91 % availability; December 2016 to February
+# 2017 gives 98.9 %), MAM, JJA, SON. Availability = hours with a value / hours of the period. The
+# paper keeps only samples at a relative humidity of 50 % or less; adele has no RH column, and all
+# 20 values match without that filter. Percentiles with quantile_cont (linear interpolation).
+# Tolerance: 0.5 for an availability in whole percent, 0.005 for values with two decimals, 0.05
+# with one decimal.
+# Not used: the paper's absorption at JFJ is from the MAAP, not the AE33 of this dataset.
+checks:
+  - name: jfj_2017_availability
+    question: "Share of the hours of 2017 (UTC) with a level 2 scattering at 550 nm at Jungfraujoch (TSI 3563), %"
+    sql: |
+      SELECT 100.0 * count(*) / 8760 FROM ebas_aerosol.scattering
+      WHERE instrument = 'TSI_3563_JFJ_dry' AND level = '2' AND wavelength = 550
+        AND delivery_start >= TIMESTAMPTZ '2017-01-01 00:00:00Z' AND delivery_start < TIMESTAMPTZ '2018-01-01 00:00:00Z'
+    expected: 93
+    tolerance: 0.5
+    source: "Laj et al. 2020, AMT 13, 4353, supplement Table S2, JFJ TSI 3563, availability Year, https://amt.copernicus.org/articles/13/4353/2020/amt-13-4353-2020-supplement.pdf"
+  - name: jfj_2017_median
+    question: "Median of the hourly level 2 scattering at 550 nm at Jungfraujoch in 2017 (UTC), 1/Mm"
+    sql: |
+      SELECT median(scattering) FROM ebas_aerosol.scattering
+      WHERE instrument = 'TSI_3563_JFJ_dry' AND level = '2' AND wavelength = 550
+        AND delivery_start >= TIMESTAMPTZ '2017-01-01 00:00:00Z' AND delivery_start < TIMESTAMPTZ '2018-01-01 00:00:00Z'
+    expected: 0.91
+    tolerance: 0.005
+    source: "Laj et al. 2020, supplement Table S2, JFJ TSI 3563, median Year, https://amt.copernicus.org/articles/13/4353/2020/amt-13-4353-2020-supplement.pdf"
+  - name: jfj_2017_p10
+    question: "10th percentile of the hourly level 2 scattering at 550 nm at Jungfraujoch in 2017 (UTC), 1/Mm"
+    sql: |
+      SELECT quantile_cont(scattering, 0.1) FROM ebas_aerosol.scattering
+      WHERE instrument = 'TSI_3563_JFJ_dry' AND level = '2' AND wavelength = 550
+        AND delivery_start >= TIMESTAMPTZ '2017-01-01 00:00:00Z' AND delivery_start < TIMESTAMPTZ '2018-01-01 00:00:00Z'
+    expected: 0.14
+    tolerance: 0.005
+    source: "Laj et al. 2020, supplement Table S2, JFJ TSI 3563, 10th percentile Year, https://amt.copernicus.org/articles/13/4353/2020/amt-13-4353-2020-supplement.pdf"
+  - name: jfj_2017_p90
+    question: "90th percentile of the hourly level 2 scattering at 550 nm at Jungfraujoch in 2017 (UTC), 1/Mm"
+    sql: |
+      SELECT quantile_cont(scattering, 0.9) FROM ebas_aerosol.scattering
+      WHERE instrument = 'TSI_3563_JFJ_dry' AND level = '2' AND wavelength = 550
+        AND delivery_start >= TIMESTAMPTZ '2017-01-01 00:00:00Z' AND delivery_start < TIMESTAMPTZ '2018-01-01 00:00:00Z'
+    expected: 8.73
+    tolerance: 0.005
+    source: "Laj et al. 2020, supplement Table S2, JFJ TSI 3563, 90th percentile Year, https://amt.copernicus.org/articles/13/4353/2020/amt-13-4353-2020-supplement.pdf"
+  - name: jfj_2017_djf_availability
+    question: "Share of the hours of January, February and December 2017 (UTC) with a level 2 scattering at 550 nm at Jungfraujoch, %"
+    sql: |
+      SELECT 100.0 * count(*) / 2160 FROM ebas_aerosol.scattering
+      WHERE instrument = 'TSI_3563_JFJ_dry' AND level = '2' AND wavelength = 550
+        AND delivery_start >= TIMESTAMPTZ '2017-01-01 00:00:00Z' AND delivery_start < TIMESTAMPTZ '2018-01-01 00:00:00Z'
+        AND month(delivery_start AT TIME ZONE 'UTC') IN (1, 2, 12)
+    expected: 91
+    tolerance: 0.5
+    source: "Laj et al. 2020, supplement Table S2, JFJ TSI 3563, availability DJF, https://amt.copernicus.org/articles/13/4353/2020/amt-13-4353-2020-supplement.pdf"
+  - name: jfj_2017_djf_median
+    question: "Median of the hourly level 2 scattering at 550 nm at Jungfraujoch in January, February and December 2017 (UTC), 1/Mm"
+    sql: |
+      SELECT median(scattering) FROM ebas_aerosol.scattering
+      WHERE instrument = 'TSI_3563_JFJ_dry' AND level = '2' AND wavelength = 550
+        AND delivery_start >= TIMESTAMPTZ '2017-01-01 00:00:00Z' AND delivery_start < TIMESTAMPTZ '2018-01-01 00:00:00Z'
+        AND month(delivery_start AT TIME ZONE 'UTC') IN (1, 2, 12)
+    expected: 0.39
+    tolerance: 0.005
+    source: "Laj et al. 2020, supplement Table S2, JFJ TSI 3563, median DJF, https://amt.copernicus.org/articles/13/4353/2020/amt-13-4353-2020-supplement.pdf"
+  - name: jfj_2017_djf_p10
+    question: "10th percentile of the hourly level 2 scattering at 550 nm at Jungfraujoch in January, February and December 2017 (UTC), 1/Mm"
+    sql: |
+      SELECT quantile_cont(scattering, 0.1) FROM ebas_aerosol.scattering
+      WHERE instrument = 'TSI_3563_JFJ_dry' AND level = '2' AND wavelength = 550
+        AND delivery_start >= TIMESTAMPTZ '2017-01-01 00:00:00Z' AND delivery_start < TIMESTAMPTZ '2018-01-01 00:00:00Z'
+        AND month(delivery_start AT TIME ZONE 'UTC') IN (1, 2, 12)
+    expected: 0.09
+    tolerance: 0.005
+    source: "Laj et al. 2020, supplement Table S2, JFJ TSI 3563, 10th percentile DJF, https://amt.copernicus.org/articles/13/4353/2020/amt-13-4353-2020-supplement.pdf"
+  - name: jfj_2017_djf_p90
+    question: "90th percentile of the hourly level 2 scattering at 550 nm at Jungfraujoch in January, February and December 2017 (UTC), 1/Mm"
+    sql: |
+      SELECT quantile_cont(scattering, 0.9) FROM ebas_aerosol.scattering
+      WHERE instrument = 'TSI_3563_JFJ_dry' AND level = '2' AND wavelength = 550
+        AND delivery_start >= TIMESTAMPTZ '2017-01-01 00:00:00Z' AND delivery_start < TIMESTAMPTZ '2018-01-01 00:00:00Z'
+        AND month(delivery_start AT TIME ZONE 'UTC') IN (1, 2, 12)
+    expected: 1.9
+    tolerance: 0.05
+    source: "Laj et al. 2020, supplement Table S2, JFJ TSI 3563, 90th percentile DJF, https://amt.copernicus.org/articles/13/4353/2020/amt-13-4353-2020-supplement.pdf"
+  - name: jfj_2017_mam_availability
+    question: "Share of the hours of March to May 2017 (UTC) with a level 2 scattering at 550 nm at Jungfraujoch, %"
+    sql: |
+      SELECT 100.0 * count(*) / 2208 FROM ebas_aerosol.scattering
+      WHERE instrument = 'TSI_3563_JFJ_dry' AND level = '2' AND wavelength = 550
+        AND delivery_start >= TIMESTAMPTZ '2017-03-01 00:00:00Z' AND delivery_start < TIMESTAMPTZ '2017-06-01 00:00:00Z'
+    expected: 82
+    tolerance: 0.5
+    source: "Laj et al. 2020, supplement Table S2, JFJ TSI 3563, availability MAM, https://amt.copernicus.org/articles/13/4353/2020/amt-13-4353-2020-supplement.pdf"
+  - name: jfj_2017_mam_median
+    question: "Median of the hourly level 2 scattering at 550 nm at Jungfraujoch in March to May 2017 (UTC), 1/Mm"
+    sql: |
+      SELECT median(scattering) FROM ebas_aerosol.scattering
+      WHERE instrument = 'TSI_3563_JFJ_dry' AND level = '2' AND wavelength = 550
+        AND delivery_start >= TIMESTAMPTZ '2017-03-01 00:00:00Z' AND delivery_start < TIMESTAMPTZ '2017-06-01 00:00:00Z'
+    expected: 1.3
+    tolerance: 0.05
+    source: "Laj et al. 2020, supplement Table S2, JFJ TSI 3563, median MAM, https://amt.copernicus.org/articles/13/4353/2020/amt-13-4353-2020-supplement.pdf"
+  - name: jfj_2017_mam_p10
+    question: "10th percentile of the hourly level 2 scattering at 550 nm at Jungfraujoch in March to May 2017 (UTC), 1/Mm"
+    sql: |
+      SELECT quantile_cont(scattering, 0.1) FROM ebas_aerosol.scattering
+      WHERE instrument = 'TSI_3563_JFJ_dry' AND level = '2' AND wavelength = 550
+        AND delivery_start >= TIMESTAMPTZ '2017-03-01 00:00:00Z' AND delivery_start < TIMESTAMPTZ '2017-06-01 00:00:00Z'
+    expected: 0.21
+    tolerance: 0.005
+    source: "Laj et al. 2020, supplement Table S2, JFJ TSI 3563, 10th percentile MAM, https://amt.copernicus.org/articles/13/4353/2020/amt-13-4353-2020-supplement.pdf"
+  - name: jfj_2017_mam_p90
+    question: "90th percentile of the hourly level 2 scattering at 550 nm at Jungfraujoch in March to May 2017 (UTC), 1/Mm"
+    sql: |
+      SELECT quantile_cont(scattering, 0.9) FROM ebas_aerosol.scattering
+      WHERE instrument = 'TSI_3563_JFJ_dry' AND level = '2' AND wavelength = 550
+        AND delivery_start >= TIMESTAMPTZ '2017-03-01 00:00:00Z' AND delivery_start < TIMESTAMPTZ '2017-06-01 00:00:00Z'
+    expected: 8.57
+    tolerance: 0.005
+    source: "Laj et al. 2020, supplement Table S2, JFJ TSI 3563, 90th percentile MAM, https://amt.copernicus.org/articles/13/4353/2020/amt-13-4353-2020-supplement.pdf"
+  - name: jfj_2017_jja_availability
+    question: "Share of the hours of June to August 2017 (UTC) with a level 2 scattering at 550 nm at Jungfraujoch, %"
+    sql: |
+      SELECT 100.0 * count(*) / 2208 FROM ebas_aerosol.scattering
+      WHERE instrument = 'TSI_3563_JFJ_dry' AND level = '2' AND wavelength = 550
+        AND delivery_start >= TIMESTAMPTZ '2017-06-01 00:00:00Z' AND delivery_start < TIMESTAMPTZ '2017-09-01 00:00:00Z'
+    expected: 100
+    tolerance: 0.5
+    source: "Laj et al. 2020, supplement Table S2, JFJ TSI 3563, availability JJA, https://amt.copernicus.org/articles/13/4353/2020/amt-13-4353-2020-supplement.pdf"
+  - name: jfj_2017_jja_median
+    question: "Median of the hourly level 2 scattering at 550 nm at Jungfraujoch in June to August 2017 (UTC), 1/Mm"
+    sql: |
+      SELECT median(scattering) FROM ebas_aerosol.scattering
+      WHERE instrument = 'TSI_3563_JFJ_dry' AND level = '2' AND wavelength = 550
+        AND delivery_start >= TIMESTAMPTZ '2017-06-01 00:00:00Z' AND delivery_start < TIMESTAMPTZ '2017-09-01 00:00:00Z'
+    expected: 4.2
+    tolerance: 0.05
+    source: "Laj et al. 2020, supplement Table S2, JFJ TSI 3563, median JJA, https://amt.copernicus.org/articles/13/4353/2020/amt-13-4353-2020-supplement.pdf"
+  - name: jfj_2017_jja_p10
+    question: "10th percentile of the hourly level 2 scattering at 550 nm at Jungfraujoch in June to August 2017 (UTC), 1/Mm"
+    sql: |
+      SELECT quantile_cont(scattering, 0.1) FROM ebas_aerosol.scattering
+      WHERE instrument = 'TSI_3563_JFJ_dry' AND level = '2' AND wavelength = 550
+        AND delivery_start >= TIMESTAMPTZ '2017-06-01 00:00:00Z' AND delivery_start < TIMESTAMPTZ '2017-09-01 00:00:00Z'
+    expected: 0.44
+    tolerance: 0.005
+    source: "Laj et al. 2020, supplement Table S2, JFJ TSI 3563, 10th percentile JJA, https://amt.copernicus.org/articles/13/4353/2020/amt-13-4353-2020-supplement.pdf"
+  - name: jfj_2017_jja_p90
+    question: "90th percentile of the hourly level 2 scattering at 550 nm at Jungfraujoch in June to August 2017 (UTC), 1/Mm"
+    sql: |
+      SELECT quantile_cont(scattering, 0.9) FROM ebas_aerosol.scattering
+      WHERE instrument = 'TSI_3563_JFJ_dry' AND level = '2' AND wavelength = 550
+        AND delivery_start >= TIMESTAMPTZ '2017-06-01 00:00:00Z' AND delivery_start < TIMESTAMPTZ '2017-09-01 00:00:00Z'
+    expected: 13.15
+    tolerance: 0.005
+    source: "Laj et al. 2020, supplement Table S2, JFJ TSI 3563, 90th percentile JJA, https://amt.copernicus.org/articles/13/4353/2020/amt-13-4353-2020-supplement.pdf"
+  - name: jfj_2017_son_availability
+    question: "Share of the hours of September to November 2017 (UTC) with a level 2 scattering at 550 nm at Jungfraujoch, %"
+    sql: |
+      SELECT 100.0 * count(*) / 2184 FROM ebas_aerosol.scattering
+      WHERE instrument = 'TSI_3563_JFJ_dry' AND level = '2' AND wavelength = 550
+        AND delivery_start >= TIMESTAMPTZ '2017-09-01 00:00:00Z' AND delivery_start < TIMESTAMPTZ '2017-12-01 00:00:00Z'
+    expected: 99
+    tolerance: 0.5
+    source: "Laj et al. 2020, supplement Table S2, JFJ TSI 3563, availability SON, https://amt.copernicus.org/articles/13/4353/2020/amt-13-4353-2020-supplement.pdf"
+  - name: jfj_2017_son_median
+    question: "Median of the hourly level 2 scattering at 550 nm at Jungfraujoch in September to November 2017 (UTC), 1/Mm"
+    sql: |
+      SELECT median(scattering) FROM ebas_aerosol.scattering
+      WHERE instrument = 'TSI_3563_JFJ_dry' AND level = '2' AND wavelength = 550
+        AND delivery_start >= TIMESTAMPTZ '2017-09-01 00:00:00Z' AND delivery_start < TIMESTAMPTZ '2017-12-01 00:00:00Z'
+    expected: 0.54
+    tolerance: 0.005
+    source: "Laj et al. 2020, supplement Table S2, JFJ TSI 3563, median SON, https://amt.copernicus.org/articles/13/4353/2020/amt-13-4353-2020-supplement.pdf"
+  - name: jfj_2017_son_p10
+    question: "10th percentile of the hourly level 2 scattering at 550 nm at Jungfraujoch in September to November 2017 (UTC), 1/Mm"
+    sql: |
+      SELECT quantile_cont(scattering, 0.1) FROM ebas_aerosol.scattering
+      WHERE instrument = 'TSI_3563_JFJ_dry' AND level = '2' AND wavelength = 550
+        AND delivery_start >= TIMESTAMPTZ '2017-09-01 00:00:00Z' AND delivery_start < TIMESTAMPTZ '2017-12-01 00:00:00Z'
+    expected: 0.12
+    tolerance: 0.005
+    source: "Laj et al. 2020, supplement Table S2, JFJ TSI 3563, 10th percentile SON, https://amt.copernicus.org/articles/13/4353/2020/amt-13-4353-2020-supplement.pdf"
+  - name: jfj_2017_son_p90
+    question: "90th percentile of the hourly level 2 scattering at 550 nm at Jungfraujoch in September to November 2017 (UTC), 1/Mm"
+    sql: |
+      SELECT quantile_cont(scattering, 0.9) FROM ebas_aerosol.scattering
+      WHERE instrument = 'TSI_3563_JFJ_dry' AND level = '2' AND wavelength = 550
+        AND delivery_start >= TIMESTAMPTZ '2017-09-01 00:00:00Z' AND delivery_start < TIMESTAMPTZ '2017-12-01 00:00:00Z'
+    expected: 3.5
+    tolerance: 0.05
+    source: "Laj et al. 2020, supplement Table S2, JFJ TSI 3563, 90th percentile SON, https://amt.copernicus.org/articles/13/4353/2020/amt-13-4353-2020-supplement.pdf"

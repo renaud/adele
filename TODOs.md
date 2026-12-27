@@ -57,6 +57,16 @@
   `bfe_pv_estimate`, `bfe_pv_forecast` (WP7) and their examples; whether to fix
   `merge_replace` in `server/src/adele_server/storage.py` (a table without a time column can't take a new
   column). `docs/work-packages/WP5.6-bfe-pv.md`, "Open".
+- WP5.8 (in `main`, 2026-12-27): review the drafts of `meteoswiss_satellite`, `aeronet`,
+  `ebas_aerosol` and `solar_eclipses` (WP7: titles, descriptions, labels, warnings, examples
+  without `verified_at`) and the choices 2, 3, 4, 7, 8 and 12 of
+  `docs/work-packages/WP5.8-satellite-aerosols-eclipses.md`. Any document of yours with a value
+  of MeteoSwiss's satellite grids becomes a check: none was found.
+- PLAN.md, row WP5.8 (proposal): "built and in `main`: satellite grids of MeteoSwiss at the station cells and
+  over 0.25-degree blocks (hourly radiation and cloud cover, daily relative sunshine, from 2004),
+  AERONET (2001-), EBAS aerosol at Davos and Jungfraujoch (2004-), solar eclipses 2001-2040; 51
+  published figures as checks; backfilled on the Mac. Next: Renaud's review of the drafts;
+  backfill on the server. `docs/work-packages/WP5.8-satellite-aerosols-eclipses.md`"
 - `skills/review-dataset` (proposal by Claude, 2026-11-16): for a dataset with reference lists,
   check that every station and parameter code of the data is in them, and the inventory dates
   against the first and last values. In WP5.7 this found a station in no list (MLJ) and confirmed

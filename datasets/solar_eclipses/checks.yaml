@@ -1,0 +1,153 @@
+# Published local circumstances that this dataset must reproduce. Collected by the swissgrid
+# project on 2026-10-31 (data/calendar/eclipses.csv, columns published_check and
+# published_check_url; the documents were read there); compared with adele on 2026-11-16 (WP5.8).
+#
+# Times: minutes after 00:00 UT of the eclipse date. A published time "to the minute" may be
+# rounded or truncated: tolerance 0.5 min when the source rounds (Espenak's tables), 1 min when the
+# rounding is not stated (news pages, calculators). Local times of the sources are converted to UT
+# (CEST = UT+2, CET = UT+1). Magnitude and obscuration: tolerance 0.0005 for three decimals, 0.005
+# for a percentage given as a whole number or with one decimal.
+#
+# Left out: the Blick article's obscuration of 2021-06-10 ("between 6 and 7 percent", a range),
+# freizeit.ch's "15 to 25 percent" for 2022-10-25, Star Walk's magnitude 0.243 for 2025-03-29
+# (adele 0.244: another place or method; its obscuration 14.06 % matches), and the Goetheanum
+# guide's height of the sun of 2026-08-12 (3.7 degrees with refraction; adele's 3.4 is geometric).
+checks:
+  - name: bern_2015_first_contact_min
+    question: "First contact of the eclipse of 2015-03-20 at Bern, minutes after 00:00 UT"
+    sql: |
+      SELECT epoch(first_contact - TIMESTAMPTZ '2015-03-20 00:00:00Z') / 60
+      FROM solar_eclipses.local_circumstances WHERE eclipse_date = DATE '2015-03-20' AND place = 'Bern'
+    expected: 504  # 08:24 UT
+    tolerance: 0.5
+    source: "Espenak, EclipseWise, Total Solar Eclipse of 2015 Mar 20, Table 2a 'Local Circumstances for Europe', Bern: begins 08:24, https://www.eclipsewise.com/oh/oh-tables/ec2015-Tab02a.pdf"
+  - name: bern_2015_maximum_min
+    question: "Maximum of the eclipse of 2015-03-20 at Bern, minutes after 00:00 UT"
+    sql: |
+      SELECT epoch(maximum - TIMESTAMPTZ '2015-03-20 00:00:00Z') / 60
+      FROM solar_eclipses.local_circumstances WHERE eclipse_date = DATE '2015-03-20' AND place = 'Bern'
+    expected: 572  # 09:32 UT
+    tolerance: 0.5
+    source: "Espenak, EclipseWise, Table 2a 'Local Circumstances for Europe', Bern: maximum 09:32, https://www.eclipsewise.com/oh/oh-tables/ec2015-Tab02a.pdf"
+  - name: bern_2015_last_contact_min
+    question: "Last contact of the eclipse of 2015-03-20 at Bern, minutes after 00:00 UT"
+    sql: |
+      SELECT epoch(last_contact - TIMESTAMPTZ '2015-03-20 00:00:00Z') / 60
+      FROM solar_eclipses.local_circumstances WHERE eclipse_date = DATE '2015-03-20' AND place = 'Bern'
+    expected: 644  # 10:44 UT
+    tolerance: 0.5
+    source: "Espenak, EclipseWise, Table 2a 'Local Circumstances for Europe', Bern: ends 10:44, https://www.eclipsewise.com/oh/oh-tables/ec2015-Tab02a.pdf"
+  - name: bern_2015_magnitude
+    question: "Magnitude of the eclipse of 2015-03-20 at Bern"
+    sql: |
+      SELECT magnitude FROM solar_eclipses.local_circumstances WHERE eclipse_date = DATE '2015-03-20' AND place = 'Bern'
+    expected: 0.751
+    tolerance: 0.0005
+    source: "Espenak, EclipseWise, Table 2a 'Local Circumstances for Europe', Bern: magnitude 0.751, https://www.eclipsewise.com/oh/oh-tables/ec2015-Tab02a.pdf"
+  - name: bern_2015_obscuration
+    question: "Obscuration of the eclipse of 2015-03-20 at Bern"
+    sql: |
+      SELECT obscuration FROM solar_eclipses.local_circumstances WHERE eclipse_date = DATE '2015-03-20' AND place = 'Bern'
+    expected: 0.696
+    tolerance: 0.0005
+    source: "Espenak, EclipseWise, Table 2a 'Local Circumstances for Europe', Bern: obscuration 0.696, https://www.eclipsewise.com/oh/oh-tables/ec2015-Tab02a.pdf"
+  - name: bern_2021_maximum_min
+    question: "Maximum of the eclipse of 2021-06-10 at Bern, minutes after 00:00 UT"
+    sql: |
+      SELECT epoch(maximum - TIMESTAMPTZ '2021-06-10 00:00:00Z') / 60
+      FROM solar_eclipses.local_circumstances WHERE eclipse_date = DATE '2021-06-10' AND place = 'Bern'
+    expected: 617  # 12:17 CEST = 10:17 UT
+    tolerance: 1
+    source: "Blick, 'Auch für Schweizer am Donnerstag gibts eine Sonnenfinsternis zu bestaunen' (2021): maximum in Bern at 12:17, https://www.blick.ch/schweiz/auch-fuer-schweizer-am-donnerstag-gibts-eine-sonnenfinsternis-zu-bestaunen-id16585361.html"
+  - name: zurich_2022_maximum_min
+    question: "Maximum of the eclipse of 2022-10-25 at Zurich, minutes after 00:00 UT"
+    sql: |
+      SELECT epoch(maximum - TIMESTAMPTZ '2022-10-25 00:00:00Z') / 60
+      FROM solar_eclipses.local_circumstances WHERE eclipse_date = DATE '2022-10-25' AND place = 'Zurich'
+    expected: 611  # 12:11 CEST = 10:11 UT
+    tolerance: 1
+    source: "wetter.tv, 'Partielle Sonnenfinsternis: Schattenspiele in den Mittagsstunden' (2022): maximum in Zurich at 12:11, https://wetter.tv/de-CH/a/partielle-sonnenfinsternis-schattenspiele-in-den-mittagsstunden"
+  - name: bern_2025_maximum_min
+    question: "Maximum of the eclipse of 2025-03-29 at Bern, minutes after 00:00 UT"
+    sql: |
+      SELECT epoch(maximum - TIMESTAMPTZ '2025-03-29 00:00:00Z') / 60
+      FROM solar_eclipses.local_circumstances WHERE eclipse_date = DATE '2025-03-29' AND place = 'Bern'
+    expected: 664  # 12:04 CET = 11:04 UT
+    tolerance: 1
+    source: "Star Walk, 'Partial solar eclipse March 29, 2025: path map' (German edition): Bern maximum 12:04, https://starwalk.space/de/news/partial-solar-eclipse-march-29-2025-path-map"
+  - name: bern_2025_obscuration
+    question: "Obscuration of the eclipse of 2025-03-29 at Bern"
+    sql: |
+      SELECT obscuration FROM solar_eclipses.local_circumstances WHERE eclipse_date = DATE '2025-03-29' AND place = 'Bern'
+    expected: 0.1406
+    tolerance: 0.0005  # adele rounds to three decimals (0.141)
+    source: "Star Walk, 'Partial solar eclipse March 29, 2025: path map' (German edition): Bern 14.06 percent, https://starwalk.space/de/news/partial-solar-eclipse-march-29-2025-path-map"
+  - name: bern_2026_first_contact_min
+    question: "First contact of the eclipse of 2026-08-12 at Bern, minutes after 00:00 UT"
+    sql: |
+      SELECT epoch(first_contact - TIMESTAMPTZ '2026-08-12 00:00:00Z') / 60
+      FROM solar_eclipses.local_circumstances WHERE eclipse_date = DATE '2026-08-12' AND place = 'Bern'
+    expected: 1045  # 19:25 CEST = 17:25 UT
+    tolerance: 1
+    source: "Goetheanum (Sternwarte), Solar Eclipse Viewing Guide 2026 (V3), calculated for Bern: begins 19:25 CEST, https://mas.goetheanum.org/fileadmin/mas/downloads/Sternwarte/2026_SolarEclipseViewingGuideV3.pdf"
+  - name: bern_2026_maximum_min
+    question: "Maximum of the eclipse of 2026-08-12 at Bern, minutes after 00:00 UT"
+    sql: |
+      SELECT epoch(maximum - TIMESTAMPTZ '2026-08-12 00:00:00Z') / 60
+      FROM solar_eclipses.local_circumstances WHERE eclipse_date = DATE '2026-08-12' AND place = 'Bern'
+    expected: 1099  # 20:19 CEST = 18:19 UT
+    tolerance: 1
+    source: "Goetheanum (Sternwarte), Solar Eclipse Viewing Guide 2026 (V3), calculated for Bern: maximum 20:19 CEST, https://mas.goetheanum.org/fileadmin/mas/downloads/Sternwarte/2026_SolarEclipseViewingGuideV3.pdf"
+  - name: bern_2026_last_contact_min
+    question: "Last contact of the eclipse of 2026-08-12 at Bern, minutes after 00:00 UT"
+    sql: |
+      SELECT epoch(last_contact - TIMESTAMPTZ '2026-08-12 00:00:00Z') / 60
+      FROM solar_eclipses.local_circumstances WHERE eclipse_date = DATE '2026-08-12' AND place = 'Bern'
+    expected: 1150  # 21:10 CEST = 19:10 UT
+    tolerance: 1
+    source: "Goetheanum (Sternwarte), Solar Eclipse Viewing Guide 2026 (V3), calculated for Bern: ends 21:10 CEST, https://mas.goetheanum.org/fileadmin/mas/downloads/Sternwarte/2026_SolarEclipseViewingGuideV3.pdf"
+  - name: bern_2026_obscuration
+    question: "Obscuration of the eclipse of 2026-08-12 at Bern"
+    sql: |
+      SELECT obscuration FROM solar_eclipses.local_circumstances WHERE eclipse_date = DATE '2026-08-12' AND place = 'Bern'
+    expected: 0.914
+    tolerance: 0.0005
+    source: "Goetheanum (Sternwarte), Solar Eclipse Viewing Guide 2026 (V3), Bern: 91.4 %, https://mas.goetheanum.org/fileadmin/mas/downloads/Sternwarte/2026_SolarEclipseViewingGuideV3.pdf"
+  - name: zurich_2026_obscuration
+    question: "Obscuration of the eclipse of 2026-08-12 at Zurich"
+    sql: |
+      SELECT obscuration FROM solar_eclipses.local_circumstances WHERE eclipse_date = DATE '2026-08-12' AND place = 'Zurich'
+    expected: 0.906
+    tolerance: 0.0005
+    source: "Goetheanum (Sternwarte), Solar Eclipse Viewing Guide 2026 (V3), table of places: Zurich 90.6 %, https://mas.goetheanum.org/fileadmin/mas/downloads/Sternwarte/2026_SolarEclipseViewingGuideV3.pdf"
+  - name: bern_2027_first_contact_min
+    question: "First contact of the eclipse of 2027-08-02 at Bern, minutes after 00:00 UT"
+    sql: |
+      SELECT epoch(first_contact - TIMESTAMPTZ '2027-08-02 00:00:00Z') / 60
+      FROM solar_eclipses.local_circumstances WHERE eclipse_date = DATE '2027-08-02' AND place = 'Bern'
+    expected: 482  # 10:02 CEST = 08:02 UT
+    tolerance: 1
+    source: "X. Jubier's calculator on eclipse-solaire.fr, Berne: begins 10:02 local time (CEST), https://eclipse-solaire.fr/eclipse-solaire-2027/berne/"
+  - name: bern_2027_maximum_min
+    question: "Maximum of the eclipse of 2027-08-02 at Bern, minutes after 00:00 UT"
+    sql: |
+      SELECT epoch(maximum - TIMESTAMPTZ '2027-08-02 00:00:00Z') / 60
+      FROM solar_eclipses.local_circumstances WHERE eclipse_date = DATE '2027-08-02' AND place = 'Bern'
+    expected: 546  # 11:06 CEST = 09:06 UT
+    tolerance: 1
+    source: "X. Jubier's calculator on eclipse-solaire.fr, Berne: maximum 11:06 CEST, https://eclipse-solaire.fr/eclipse-solaire-2027/berne/"
+  - name: bern_2027_last_contact_min
+    question: "Last contact of the eclipse of 2027-08-02 at Bern, minutes after 00:00 UT"
+    sql: |
+      SELECT epoch(last_contact - TIMESTAMPTZ '2027-08-02 00:00:00Z') / 60
+      FROM solar_eclipses.local_circumstances WHERE eclipse_date = DATE '2027-08-02' AND place = 'Bern'
+    expected: 613  # 12:13 CEST = 10:13 UT
+    tolerance: 1
+    source: "X. Jubier's calculator on eclipse-solaire.fr, Berne: ends 12:13 CEST, https://eclipse-solaire.fr/eclipse-solaire-2027/berne/"
+  - name: bern_2027_obscuration
+    question: "Obscuration of the eclipse of 2027-08-02 at Bern"
+    sql: |
+      SELECT obscuration FROM solar_eclipses.local_circumstances WHERE eclipse_date = DATE '2027-08-02' AND place = 'Bern'
+    expected: 0.57
+    tolerance: 0.005
+    source: "X. Jubier's calculator on eclipse-solaire.fr, Berne: 57 percent obscuration, https://eclipse-solaire.fr/eclipse-solaire-2027/berne/"
