@@ -128,6 +128,14 @@ EOF
 ds iem_metar --start 2015-01-01 --step-days 366
 EOF
     ;;
+    # The hole from 2026-12-10 22:30 UTC on (fetch.py refused aFRR without a resource type until its fix
+    # of 2026-12-27). Its timer is on, and in_unit refuses that, so first, as root:
+    #   systemctl disable --now adele-fetch@entsoe_activated_balancing_prices.timer
+    # The lane enables it again when the backfill is ok.
+    activated) cat <<'EOF'
+ds entsoe_activated_balancing_prices --start 2026-12-01
+EOF
+    ;;
     *) return 1 ;;
   esac
 }

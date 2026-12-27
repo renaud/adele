@@ -69,8 +69,8 @@ DIRECTIONS = {"from_ch": lambda nb: ("CH", nb), "to_ch": lambda nb: (nb, "CH")} 
 MAX_SPAN = dt.timedelta(days=365)  # the API serves at most one year per request
 LAG = dt.timedelta(days=2)  # a response may end this much before now without counting as cut
 TIMEOUT_S = 120
-ATTEMPTS = 3
-RETRY_STATUS = {429, 500, 502, 503, 504}
+ATTEMPTS = 4
+RETRY_S = 20  # wait before attempt n + 1: n x RETRY_S (as entsoe_wind_solar_forecast)
 RESOLUTION = {"PT15M": pd.Timedelta(minutes=15), "PT30M": pd.Timedelta(minutes=30), "PT60M": pd.Timedelta(hours=1)}
 COLUMNS = {"border": "object", "delivery_start": "datetime64[ns, UTC]", "resolution": "timedelta64[ns]",
            "from_ch": "float64", "to_ch": "float64"}
@@ -134,11 +134,13 @@ def _request(client: EntsoeRawClient, contract: str, frm: str, to: str, s: dt.da
             raise
         except Exception as ex:  # noqa: BLE001 - its text, or the error it chains, may hold the URL with the token
             status = getattr(getattr(ex, "response", None), "status_code", None)
-            transient = isinstance(ex, (requests.Timeout, requests.ConnectionError)) or status in RETRY_STATUS
+            # 429 and any 5xx: ENTSO-E answers 599 ("Unable to access service within time limit") at busy times
+            transient = (isinstance(ex, (requests.Timeout, requests.ConnectionError))
+                         or status == 429 or (status or 0) >= 500)
             if not transient or attempt == ATTEMPTS:
                 raise RuntimeError(f"A09 {contract} {frm} --> {to} [{s}, {e}): {type(ex).__name__} "
                                    f"{_clean(ex)}") from None
-            time.sleep(5 * attempt)
+            time.sleep(RETRY_S * attempt)
     df = parse(xml, frm, to, contract)
     return df if len(df) else None
 

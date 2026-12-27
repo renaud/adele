@@ -50,6 +50,7 @@ from __future__ import annotations
 
 import datetime as dt
 import os
+import time
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 
@@ -65,7 +66,8 @@ END_STAMPED_BEFORE = {"CH": dt.datetime(2024, 12, 31, 23, tzinfo=UTC)}  # A16 st
 MAX_SPAN = dt.timedelta(days=365)  # the API serves at most one year per request
 LAG = dt.timedelta(days=2)  # a response may end this much before now without counting as cut
 TIMEOUT_S = 60
-ATTEMPTS = 3
+ATTEMPTS = 4
+RETRY_S = 20  # wait before attempt n + 1: n x RETRY_S (as entsoe_wind_solar_forecast)
 RESOLUTION = {"PT15M": pd.Timedelta(minutes=15), "PT30M": pd.Timedelta(minutes=30), "PT60M": pd.Timedelta(hours=1)}
 COLUMNS = {"bidding_zone": "object", "delivery_start": "datetime64[ns, UTC]", "resolution": "timedelta64[ns]",
            "load": "float64"}
@@ -100,6 +102,10 @@ def parse(xml: str) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["delivery_start", "resolution", "load"])
 
 
+def _clean(e: Exception) -> str:
+    return str(e).replace(os.environ.get("ENTSO_TOKEN") or "\0", "***")[:300]
+
+
 def _request(client: EntsoeRawClient, zone: str, process: str, s: dt.datetime, e: dt.datetime) -> pd.DataFrame | None:
     for attempt in range(1, ATTEMPTS + 1):
         try:
@@ -110,9 +116,14 @@ def _request(client: EntsoeRawClient, zone: str, process: str, s: dt.datetime, e
             break
         except NoMatchingDataError:
             return None
-        except requests.Timeout:
-            if attempt == ATTEMPTS:
-                raise RuntimeError(f"{zone} {process} [{s}, {e}): no answer after {ATTEMPTS} attempts of {TIMEOUT_S} s")
+        except requests.RequestException as ex:  # its text holds the URL with the token
+            status = getattr(ex.response, "status_code", None)
+            # 429 and any 5xx: ENTSO-E answers 599 ("Unable to access service within time limit") at busy times
+            transient = (isinstance(ex, (requests.Timeout, requests.ConnectionError))
+                         or status == 429 or (status or 0) >= 500)
+            if not transient or attempt == ATTEMPTS:
+                raise RuntimeError(f"{zone} {process} [{s}, {e}): {type(ex).__name__} {_clean(ex)}") from None
+            time.sleep(RETRY_S * attempt)
     df = parse(xml)
     return df if len(df) else None
 

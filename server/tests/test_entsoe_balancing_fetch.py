@@ -112,13 +112,14 @@ def test_prices_fetch_cuts_to_the_window_and_splits_a_refused_request(ip, monkey
 
 # --- activated balancing prices --------------------------------------------------------------
 
-def activated_series(business: str, psr: str, direction: str, pts: list[tuple[int, float, str]],
+def activated_series(business: str, psr: str | None, direction: str, pts: list[tuple[int, float, str]],
                      product: str | None = None) -> str:
     prod = (f"<standard_MarketProduct.marketProductType>{product}</standard_MarketProduct.marketProductType>"
             if product else "")
+    kind = f"<mktPSRType.psrType>{psr}</mktPSRType.psrType>" if psr else ""
     p = "".join(f"<Point><position>{i}</position><activation_Price.amount>{v}</activation_Price.amount>"
                 f"<imbalance_Price.category>{c}</imbalance_Price.category></Point>" for i, v, c in pts)
-    return (f"<TimeSeries><businessType>{business}</businessType>{prod}<mktPSRType.psrType>{psr}</mktPSRType.psrType>"
+    return (f"<TimeSeries><businessType>{business}</businessType>{prod}{kind}"
             f"<flowDirection.direction>{direction}</flowDirection.direction><currency_Unit.name>EUR</currency_Unit.name>"
             f"<price_Measure_Unit.name>MWH</price_Measure_Unit.name><curveType>A03</curveType>"
             f"{period('2026-03-01T00:00Z', '2026-03-01T00:45Z', 'PT15M', p)}</TimeSeries>")
@@ -138,6 +139,15 @@ def test_activated_prices_codes_become_names_and_a03_is_expanded():
     assert len(rr) == 3
     with pytest.raises(RuntimeError, match="business type 'A99'"):
         ap.parse(doc(activated_series("A99", "A04", "A01", [(1, 1.0, "A06")])))
+
+
+def test_afrr_without_a_resource_type_is_mixed_and_another_reserve_is_refused():
+    """ENTSO-E stopped giving the type of aFRR in December 2026; its last type was A03 (mixed)."""
+    ap = load("entsoe_activated_balancing_prices")
+    df = ap._frame([doc(activated_series("A96", None, "A01", [(1, 50.0, "A06")]))])
+    assert set(df["reserve"]) == {"aFRR"} and set(df["resource"]) == {"mixed"} and len(df) == 3
+    with pytest.raises(RuntimeError, match="resource type None"):
+        ap.parse(doc(activated_series("A98", None, "A01", [(1, 50.0, "A06")])))
 
 
 # --- balancing state -------------------------------------------------------------------------

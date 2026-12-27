@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import datetime as dt
 import os
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import pandas as pd
@@ -43,7 +44,8 @@ ZONES = {
 }
 MAX_SPAN = dt.timedelta(days=90)
 TIMEOUT_S = 60
-ATTEMPTS = 3
+ATTEMPTS = 4
+RETRY_S = 20  # wait before attempt n + 1: n x RETRY_S (as entsoe_wind_solar_forecast)
 RESOLUTION = {"15min": pd.Timedelta(minutes=15), "30min": pd.Timedelta(minutes=30), "60min": pd.Timedelta(hours=1)}
 
 
@@ -66,6 +68,10 @@ def _one(client: EntsoeRawClient, zone: str, seq: int | None, s: dt.datetime, e:
     return df
 
 
+def _clean(e: Exception) -> str:
+    return str(e).replace(os.environ.get("ENTSO_TOKEN") or "\0", "***")[:300]
+
+
 def _request(client: EntsoeRawClient, zone: str, seq: int | None, s: dt.datetime, e: dt.datetime) -> pd.DataFrame | None:
     for attempt in range(1, ATTEMPTS + 1):
         try:
@@ -73,9 +79,14 @@ def _request(client: EntsoeRawClient, zone: str, seq: int | None, s: dt.datetime
             break
         except NoMatchingDataError:
             return None
-        except requests.Timeout:
-            if attempt == ATTEMPTS:
-                raise RuntimeError(f"{zone} [{s}, {e}): no answer after {ATTEMPTS} attempts of {TIMEOUT_S} s")
+        except requests.RequestException as ex:  # its text holds the URL with the token
+            status = getattr(ex.response, "status_code", None)
+            # 429 and any 5xx: ENTSO-E answers 599 ("Unable to access service within time limit") at busy times
+            transient = (isinstance(ex, (requests.Timeout, requests.ConnectionError))
+                         or status == 429 or (status or 0) >= 500)
+            if not transient or attempt == ATTEMPTS:
+                raise RuntimeError(f"{zone} [{s}, {e}): {type(ex).__name__} {_clean(ex)}") from None
+            time.sleep(RETRY_S * attempt)
     n_series = len(list(_extract_timeseries(xml)))
     if n_series >= 100:
         raise RuntimeError(f"{zone} [{s}, {e}): {n_series} time series in one response, it may be truncated")

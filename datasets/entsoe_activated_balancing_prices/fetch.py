@@ -31,6 +31,14 @@ Measured on 2026-11-15 (WP5.1):
 - The key (reserve, resource, direction, quarter-hour) is unique in the swissgrid project's
   download: products and categories follow each other in time, never side by side.
 - The latest price on 2026-11-15 21:22 UTC was for 20:45 UTC.
+
+Measured on 2026-12-27: the resource type of aFRR changed from A04 (generation) to A03 (mixed) at
+2026-11-26 23:00 UTC. Since about 2026-12-11 ENTSO-E serves aFRR from that instant on without any
+`mktPSRType.psrType` (older quarter-hours still have theirs). These series are the ones served as
+A03 before: per day and direction from 2026-11-27 to 2026-12-10, same number of rows and same sum
+of prices as the rows stored as `mixed`, except one row of 2026-11-30 that is no longer served. So
+aFRR without a type is stored as `mixed`: another value would be another key, and every
+quarter-hour fetched before would exist twice. Another reserve without a type is still an error.
 """
 from __future__ import annotations
 
@@ -51,6 +59,7 @@ AREAS = {"CH": "10YCH-SWISSGRIDZ"}
 RESERVE = {"A95": "FCR", "A96": "aFRR", "A97": "mFRR", "A98": "RR"}
 RESOURCE = {"A03": "mixed", "A04": "generation", "A05": "load"}
 DIRECTION = {"A01": "up", "A02": "down"}
+NO_RESOURCE = {"A96": "A03"}  # reserve --> resource type of a series served without one (docstring, 2026-12-27)
 MAX_SPAN = dt.timedelta(days=365)
 LAG = dt.timedelta(days=2)  # an answer may end this much before now without counting as cut
 TIMEOUT_S = 120
@@ -128,7 +137,8 @@ def parse(doc: bytes) -> list[tuple]:
         if curve not in ("A01", "A03"):
             raise RuntimeError(f"curve type {curve!r}, expected A01 or A03")
         reserve = _code(RESERVE, f.get("businessType"), "business type")
-        resource = _code(RESOURCE, f.get("mktPSRType.psrType"), "resource type")
+        psr = f.get("mktPSRType.psrType") or NO_RESOURCE.get(f["businessType"])
+        resource = _code(RESOURCE, psr, "resource type")
         direction = _code(DIRECTION, f.get("flowDirection.direction"), "direction")
         product = f.get("standard_MarketProduct.marketProductType") or f.get("original_MarketProduct.marketProductType")
         for period in (x for x in ts if _local(x.tag) == "Period"):

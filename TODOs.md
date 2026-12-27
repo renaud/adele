@@ -120,7 +120,7 @@ described elsewhere are named, not repeated.
 
 Running:
 
-- [ ] The Open-Meteo backfill, until about 2026-12-17 to 12-22 ("The update of the server", below).
+- [x] The Open-Meteo backfill: ended on 2026-12-24 at 02:09 UTC, 0 windows failed.
 - [ ] `backfill.sh report`, then compare the rows, first and last times with the Mac's (output of 2026-11-23
   20:48 UTC in `deploy/backfill-report.txt`, made while the lane metar ran; not compared yet).
   Count the rows per run too (`ecmwf_ifs_ens` 133,036, weathernext3 139,776): the freeze and the
@@ -201,6 +201,9 @@ Found on 2026-11-23:
   units, narrow windows). If they come at minute 0 only: spread the ENTSO-E fetches over the hour,
   as `deploy/spread-fetches.sh` does for the daily datasets. A fetch that fails is tried again at the
   next run and no hole stays (SPEC.md, Adding a dataset).
+  Read on 2026-12-27, 06:00 to 19:00 UTC (Claude): six `fetch.py` did not ask again after a 599 and
+  failed in 57 of 70 fetches; the four that do failed in 4 of 32. Fixed on 2026-12-27, to deploy: the six
+  now make 4 attempts, 20 s x n apart. After the deployment: count again, then decide on the spreading.
 - [ ] `openmeteo_previous_runs` is ok after its fetch at 00:00 UTC and failing later in the day.
   Probably the window backfill, whose refused window (budget spent) counts as a failed fetch. Not
   verified.
@@ -213,6 +216,19 @@ Found on 2026-11-23:
 - [ ] Reading the journal costs a whole core for minutes (the audit messages fill it). Agents: a
   narrow `--since`/`--until`, `timeout 40` before `journalctl` (a stopped `sc-run` leaves the
   process running on the server), and `sar` for the CPU.
+
+Found on 2026-12-27 (fixes to deploy):
+
+- [ ] `entsoe_activated_balancing_prices` has failed since 2026-12-11: ENTSO-E no longer gives the resource
+  type of aFRR. Fixed: stored as `mixed`, the last type given (`fetch.py`, docstring). The hole starts at
+  2026-12-10 22:30 UTC. Renaud runs the backfill, after the deployment (lane `activated`).
+- [ ] The same dataset holds 105 aFRR prices twice, 2026-11-26 23:00 to 2026-11-27 13:00 UTC (`generation`
+  and `mixed`, same price): ENTSO-E changed the type after the first fetch, and `overwrite` keeps the
+  row of the old key. Remove the `generation` rows, or keep the warning: Renaud decides.
+- [ ] ICON-EU: Open-Meteo changed the grid, all 79 cells moved (up to 12 km). `openmeteo_previous_runs` has
+  a break at 2026-11-10 00:00 UTC; Open-Meteo now serves the new grid from about 2026-10-06. The check of
+  `openmeteo_stations` expects 77 cells now, and both descriptors have a warning (drafts). Renaud decides:
+  fetch 2026-10-06 to 11-10 again (3 windows of 13 days), which moves the break to the source's date.
 
 Checks, now possible:
 
@@ -227,8 +243,11 @@ Checks, now possible:
 - [ ] WP9: first key for a user outside the team (`deploy/add-key.sh`). Deployed
   on 2026-11-23 at 13:39 UTC: D36 (`/health` without a key says only that adele is up, no
   `/openapi.json`), and a key for the user `claude` of the server, so that agents read the statuses.
-- [ ] WP5.6, WP5.8, WP5.9: uncommitted in their worktrees. Replace the host name (it is also in their
-  copies of `TODOs.md` and `WP5-datasets.md`), land, then one lane each.
+- [ ] WP5.6, WP5.8, WP5.9 (11 datasets): in `main` since 2026-12-27, not on the server. To do: one lane
+  each in `deploy/backfill.sh`, and a slot in `deploy/spread-fetches.sh` for the five daily ones
+  (`bfe_production_plants`, `meteoswiss_satellite`, `aeronet`, `ebas_aerosol`, `dwd_gwl_rea`): that script
+  refuses to run while a daily dataset has no slot. Once the server has this `main`, `adele list` shows
+  the 11 without data until their backfill. The satellite downloads about 62 GB (362 MB stored).
 
 Small:
 
