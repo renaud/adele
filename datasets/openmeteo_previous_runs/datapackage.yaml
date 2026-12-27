@@ -192,6 +192,12 @@ adele:
       from 2026-04-07 12:00 UTC, ECMWF IFS cloud cover previous_day2 misses 129 hours from
       2026-04-17 15:00 UTC. The rows are missing, not filled.
     - >-
+      ICON-EU has a break at 2026-11-10 00:00 UTC, in every lead: the values before come from
+      Open-Meteo's old grid (0.0625 degree), those after from another one, where every station has
+      another cell, up to 12 km from the old one. Don't compare ICON-EU errors across that date.
+      Open-Meteo itself now serves the new grid from about 2026-10-06 (checked on 2026-12-27 at two
+      stations); adele fetched the hours before 2026-11-10 when it still served the old one.
+    - >-
       Open-Meteo changes some values after the fact: between downloads of 2026-10-31/11-03 and
       of 2026-11-16, 1 to 2 % of the temperatures of 2026-10-24 to 2026-10-30 changed by 0.1 degC,
       in every model and lead (radiation, cloud cover and snow did not change). adele keeps the

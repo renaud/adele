@@ -119,3 +119,7 @@ adele:
       A cell is chosen by Open-Meteo on land at a similar height (cell_selection=land), not
       always the nearest one, and it can change when Open-Meteo changes a model's grid. The
       table holds the cells of the last fetch, not their history.
+    - >-
+      ICON-EU changed its grid between the fetches of 2026-11-30 and 2026-12-07: all 79 stations have
+      another cell than before, up to 12 km from the old one. The cells here are the new ones; they
+      don't hold for the ICON-EU values of openmeteo_previous_runs before 2026-11-10 00:00 UTC.

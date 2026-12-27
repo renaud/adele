@@ -43,13 +43,16 @@ checks:
   - name: icon_eu_cells_79_stations
     question: "Distinct grid cells of icon_eu that serve the 79 stations"
     # SGP counted distinct series (a hash of each station's whole series); stations in one cell have
-    # equal series, so 78 distinct series means 78 cells.
+    # equal series, so 78 distinct series meant 78 cells. That was the old grid of Open-Meteo
+    # (0.0625 degree). The fetch of 2026-12-07 got another grid: all 79 stations moved to another
+    # cell and NEU now shares the one of CRM, so 77. 77 is adele's own count (2026-12-27), not a
+    # published figure: the check only tells of the next change.
     sql: |
       SELECT count(DISTINCT (round(cell_lat, 5), round(cell_lon, 5)))
       FROM openmeteo_stations.cells WHERE model = 'icon_eu'
-    expected: 78
+    expected: 77
     tolerance: 0.5
-    source: "SGP data/nwp/README.md, QA C7, distinct station series per model: icon_eu 78"
+    source: "adele, cells fetched 2026-12-21, after Open-Meteo changed the grid; before: SGP data/nwp/README.md, QA C7, icon_eu 78"
   - name: gfs_cells_79_stations
     question: "Distinct grid cells of gfs_global that serve the 79 stations"
     sql: |

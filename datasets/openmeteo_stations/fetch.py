@@ -26,7 +26,8 @@ Draft by Claude, 2026-11-16 (WP5.10).
 - Fetched on 2026-11-16: ecmwf_ifs025 uses the same cell as in SGP's answers at all 79 points
   (54 cells, 45 points share one); `elevation` equals SGP's at 77 of 79 points and is the same
   for every model at a point. era5 is also on a 0.25-degree grid but picks other cells (56).
-  Distinct cells: icon_eu 78, gfs_global 75 (SGP's counts of distinct series), icon_d2,
+  Distinct cells: icon_eu 78 (77 since the grid change seen on 2026-12-07, `checks.yaml`),
+  gfs_global 75 (SGP's counts of distinct series), icon_d2,
   meteoswiss_icon_ch1 and ch2 79.
 - Cost: one call per point and model, 14 models: 1,106 calls per fetch. Hence every P7D.
   The client is the same as in openmeteo_previous_runs.
