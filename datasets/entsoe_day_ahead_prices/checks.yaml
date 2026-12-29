@@ -934,3 +934,32 @@ checks:
     expected: 61.07
     tolerance: 0.015
     source: "SMARD (Bundesnetzagentur), \"The electricity market in 2025\" (5 Jan 2026), https://www.smard.de/page/en/topic-article/5892/219038/record-high-for-solar-generation-in-each-quarter"
+
+  # Not a published figure: a count of adele's own holes (Renaud, 2026-12-29). In November and
+  # December 2026 whole delivery days of DE_LU and FR were missing for weeks with the status ok. It covers all
+  # days since 2015 up to today (Europe/Zurich): the auction of the day before has given today's prices. To see
+  # which zone and day: the same query with SELECT zone, day, want, s instead of count(*).
+  # DE_LU 2026-11-20 is left out: ENTSO-E doesn't serve it (asked on 2026-12-29).
+  - name: complete_delivery_days_per_zone
+    question: "Delivery days (Europe/Zurich) since 2015, per zone, whose prices do not cover the whole day exactly once"
+    sql: |
+      WITH zones(zone, first, last) AS (
+        VALUES ('CH', DATE '2015-01-01', NULL), ('FR', DATE '2015-01-05', NULL),
+               ('DE_AT_LU', DATE '2015-01-05', DATE '2018-09-30'), ('DE_LU', DATE '2018-10-01', NULL)),
+      days AS (
+        SELECT zone, CAST(d AS DATE) AS day,
+               epoch((d + INTERVAL 1 DAY) AT TIME ZONE 'Europe/Zurich' - d AT TIME ZONE 'Europe/Zurich') AS want
+        FROM zones, generate_series(TIMESTAMP '2015-01-01', now() AT TIME ZONE 'Europe/Zurich', INTERVAL 1 DAY) AS g(d)
+        WHERE CAST(d AS DATE) BETWEEN first AND coalesce(last, DATE '9999-12-31')),
+      stored AS (
+        SELECT bidding_zone AS zone, CAST(delivery_start AT TIME ZONE 'Europe/Zurich' AS DATE) AS day,
+               sum(epoch(resolution)) AS s
+        FROM entsoe_day_ahead_prices.prices
+        GROUP BY ALL)
+      SELECT count(*)
+      FROM days LEFT JOIN stored USING (zone, day)
+      WHERE s IS DISTINCT FROM want
+        AND NOT (zone = 'DE_LU' AND day = DATE '2026-11-20')
+    expected: 0
+    tolerance: 0.5
+    source: "adele, its own count of 2026-12-29: 0 of 13,134 zone-days"
