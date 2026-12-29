@@ -103,10 +103,14 @@
   symlink to `skills/adele` of the main checkout). Left to do: `export ADELE_URL` and
   `ADELE_API_KEY` in `~/.bash_profile` (in neither profile file; `adele list` fails without them).
 
-- `ogn_aprs_ch`, the OGN recorder (Claude, 2026-12-29; D39, `deploy/README.md`): built, not on the server
-  yet.
-  - [ ] Start it: push, `deploy/ogn-recorder.sh`, then `deploy/ogn-backup.sh` once and `--install`. Until
-    then every hour is lost.
+- `ogn_aprs_ch`, the OGN recorder (Claude, 2026-12-29; D39, `deploy/README.md`): records on the server since
+  2026-12-29 20:20:34 UTC (`deploy/ogn-recorder.txt`).
+  - [ ] The first hour closes at 21:00 UTC; the fetch after 21:07 must turn the status from failing to ok. Not
+    seen yet: `adele list`, or `journalctl -u adele-ogn -n 5` and `-u adele-fetch@ogn_aprs_ch -n 5`.
+  - [ ] `deploy/ogn-backup.sh` once, then `--install`. Until then the server holds the only copy. Neither the
+    copy from the server nor the Sunday schedule has been tried.
+  - [ ] After a day: the memory of the service (17 MB after 8 minutes, cap 256 MB) and the hours in
+    `ogn_aprs_ch.recording` (connected_s near 3600).
   - [ ] By March: where a summer goes (about 35 GB at an assumed 300 aircraft at once). A paid volume, or
     raw hours deleted on the server once the Mac holds them. Decide on the first spring weekends.
   - [ ] Who may query positions older than 24 hours: OGN asks not to redistribute them, and a key opens

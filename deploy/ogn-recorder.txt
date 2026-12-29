@@ -1,0 +1,35 @@
+== 1. checks
+runs: ec0609a 2026-12-29; 13 GB free
+commits that come with this update (a new unit or secret among them needs update-main.sh first):
+  5a9207a ogn_aprs_ch: a recorder for the live feed of the Open Glider Network, and its dataset (D39)
+== 2. code
+now: 5a9207a 2026-12-29
+ok  swissgrid_tsi: tables swissgrid_tsi.tsi
+ok  weathernext3: tables weathernext3.solar_radiation, weathernext3.weather
+== 3. the user adele-ogn
+useradd warning: adele-ogn's uid 5103 is greater than SYS_UID_MAX 999
+uid=5103(adele-ogn) gid=984(adele-ogn) groups=984(adele-ogn)
+uid=5100(adele) gid=987(adele) groups=987(adele),984(adele-ogn)
+uid=5101(adele-query) gid=986(adele-query) groups=986(adele-query),987(adele)
+== 4. the service and its network rules
+== 5. start
+Starting adele-ogn.service - adele: records the OGN live feed (FLARM and FANET over Switzerland)...
+Started adele-ogn.service - adele: records the OGN live feed (FLARM and FANET over Switzerland).
+adele-ogn 0.1: aprs.glidernet.org:14580, a/48.26/5.30/45.37/11.13, files in /var/lib/adele-ogn
+device database: 36978 devices, 361 not tracked
+{"hour": "2026-12-29T20", "recorder": "0.1", "connected_s": 24.885785818099976, "connections": 1, "lines": 861, "positions": 58, "receivers": 59, "dropped": {"other_source": 734, "weather_station": 6, "not_by_radio": 3, "ddb_not_tracked": 1}}
+MemoryCurrent=15659008
+MemoryMax=268435456
+== 6. who reaches what
+ConnectionRefusedError
+adele-ogn: port 8000 refused (as wanted)
+adele reads the hours, adele-query doesn't
+== 7. the query server
+GET /health: ok
+== 8. the hourly fetch
+NEXT                        LEFT LAST PASSED UNIT                          ACTIVATES
+Tue 2026-12-29 20:27:00 UTC 5min -         - adele-fetch@ogn_aprs_ch.timer adele-fetch@ogn_aprs_ch.service
+
+1 timers listed.
+== done. After the next full hour and 10 minutes:
+   journalctl -u adele-ogn -n 5; journalctl -u adele-fetch@ogn_aprs_ch.service -n 5
