@@ -103,6 +103,25 @@
   symlink to `skills/adele` of the main checkout). Left to do: `export ADELE_URL` and
   `ADELE_API_KEY` in `~/.bash_profile` (in neither profile file; `adele list` fails without them).
 
+- `ogn_aprs_ch`, the OGN recorder (Claude, 2026-12-29; D39, `deploy/README.md`): built, not on the server
+  yet.
+  - [ ] Start it: push, `deploy/ogn-recorder.sh`, then `deploy/ogn-backup.sh` once and `--install`. Until
+    then every hour is lost.
+  - [ ] By March: where a summer goes (about 35 GB at an assumed 300 aircraft at once). A paid volume, or
+    raw hours deleted on the server once the Mac holds them. Decide on the first spring weekends.
+  - [ ] Who may query positions older than 24 hours: OGN asks not to redistribute them, and a key opens
+    every dataset (D35). On hold (Renaud, 2026-12-29). The table is open to every key until then.
+  - [ ] Review the drafts in `datapackage.yaml` (5 warnings, 3 examples without `verified_at`).
+  - [ ] `suspect` rests on 14 devices of one evening, and the sign of `turn_rate` on 59 pairs of positions
+    from 4 helicopters: check both on a day with gliders.
+  - [ ] `checks.yaml`: none yet. Candidate once there is summer data: take-offs per airfield and day
+    against OGN FlightBook (swissgrid_project, `data/glider/README.md`).
+  - [ ] ADS-L (`OGADSL`, 509 of 131,996 lines on 2026-11-30) is not recorded: the Swiss aviation office
+    names it as the standard for paragliders. Look again in spring.
+- SPEC.md, Adding a dataset (proposal by Claude, 2026-12-29), after "A connector never writes files.":
+  "A source that only streams and keeps no history is recorded by a service of its own, outside
+  adele, which writes closed files; `fetch.py` reads them."
+
 ## The server: what may still be open (Claude, 2026-11-23; tick what is done)
 
 - `iem_metar` (Claude, 2026-11-24): on the server since 2026-11-23 (12 windows, 0 failed), first

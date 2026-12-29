@@ -1,0 +1,22 @@
+# What the user of the OGN recorder (uid 5103) may reach: DNS on this machine, the OGN server
+# (TCP 14580) and HTTPS (443, the device database). Everything else is refused, also on localhost.
+# Loaded by adele-ogn.service, in a table of its own: it changes no rule of Docker or of the host.
+# Ports, not addresses: OGN's servers change their addresses.
+#
+# A packet goes to the chain `ogn` only when its socket belongs to uid 5103. The rule is written
+# this way round on purpose: a packet of the kernel has no socket, so a rule "not uid 5103:
+# accept" would not match it, and it would be refused for the whole machine.
+table inet adele_ogn
+delete table inet adele_ogn
+table inet adele_ogn {
+  chain output {
+    type filter hook output priority 0; policy accept;
+    meta skuid 5103 jump ogn
+  }
+  chain ogn {
+    oifname "lo" udp dport 53 accept
+    oifname "lo" tcp dport 53 accept
+    oifname != "lo" tcp dport { 443, 14580 } accept
+    counter reject
+  }
+}

@@ -18,7 +18,11 @@ dependencies = [
 adele-server = "adele_server.cli:main"
 
 [dependency-groups]
-dev = ["adele", "pytest>=8"]
+dev = [
+    "adele",
+    "ogn-parser==0.3.15",
+    "pytest>=8",
+]
 
 [tool.uv.sources]
 adele = { path = "../client", editable = true }

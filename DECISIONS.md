@@ -1019,3 +1019,53 @@ dates show it.
 
 **Rejected.** No gaps at all on the card: their number tells an agent that rows are missing before it
 averages. The periods cut at gaps in `datapackage.json` only: 1.4 MB that nobody reads.
+
+## D39 - A recorder beside adele for a source without history; the OGN feed (2026-12-29)
+
+**Decision.**
+
+- A source that only streams and keeps no history gets a recorder: a service of its own that writes
+  closed files, one set per UTC hour. Its dataset reads these files with `fetch(start, end)`, like any
+  other source. adele itself does not stream.
+- The first one is `ogn_aprs_ch`: the FLARM and FANET positions of the Open Glider Network over
+  Switzerland and 50 km around it, with the messages of the ground stations. The recorder is
+  `datasets/ogn_aprs_ch/recorder.py`, in the folder of the dataset, because `fetch.py` depends on its
+  format (and D18: one repository per dataset later).
+- The window column is `received_hour`, the hour of arrival, and the key is (`received_hour`, `seq`),
+  `seq` being the line's place in its file. With `revisions: none`, each closed hour is read once.
+- One row per reception, not per position. A third table, `recording`, has one row per hour, with the
+  seconds of connection.
+- Rows that can't be true are kept and marked in the column `suspect`.
+- `fetch.py` fails when no hour with a connection was closed in the last 3 hours.
+- Before anything is written: positions with the no-tracking or stealth flag and devices that OGN's
+  database marks as not tracked are dropped; the address becomes a code from a random key, new
+  every UTC day, kept in memory only (`/run`).
+- The recorder stops below 5 GB of free disk. Its user reaches only DNS, port 14580 and port 443 (a
+  table of nft for its uid).
+
+Built: `datasets/ogn_aprs_ch/`, `deploy/adele-ogn.{service,nft}`, `deploy/ogn-recorder.sh`,
+`deploy/ogn-backup.sh`, `server/tests/test_ogn_{recorder,fetch}.py`.
+
+**Why.** Renaud, 2026-11-30: keep every FLARM and FANET position from now on, so that thermals can be
+derived per region and hour; 2026-12-29: "let's start recording", the recorder and the dataset
+together, the disk and the access to old positions decided later. Measured on 30 minutes of the
+feed (2026-11-30): 4,400 lines a minute, 57 % of them ADS-B; a position reaches up to 12 stations,
+and even (device, time, station) is not unique, hence `seq`; a line can arrive 2.7 h late, so the
+window can't be the time of the position. A window on `valid_at` would also have made adele ask for
+every gap between two seconds (D15). `expected_spacing` (D21) is not built, so a stopped recorder
+would have left the status ok: hence the check in `fetch.py`. Measured on 2026-12-29: 24
+simulated summer hours (3 M lines, 5,000 devices) peak at 32 MB and run at 104,000 lines a second on
+the Mac; 10 minutes of the real feed peak at 70 MB, from the download of the device database.
+
+**Limits.** An outage of the recorder is lost for good. A crash loses up to 30 s. After a reboot of the
+server, a device gets a second code for the rest of that day. A code has 6 hex digits: at 3,000 devices
+a day, two of them share one about every four days. A summer does not fit on the server's disk (about
+35 GB for an average of 300 aircraft at once, an assumption; 12 GB were free on 2026-12-29). OGN asks
+not to redistribute its data after 24 hours, and a key of adele opens every dataset (D35): open
+(TODOs.md). Whether FLARM's licence reaches someone who reads OGN's feed is open too.
+
+**Rejected.** `fetch.py` that listens to the feed for some minutes (loses the rest of the hour). Raw
+answers (`adele.raw: keep`, D33): they are answers to a question, and there is none here. One row per
+position, with the list of stations (36 % fewer rows, but the signal per station is lost). ADS-B
+(airliners, and gliders rarely have it). A list of allowed addresses in the unit (`IPAddressAllow=`):
+OGN's servers change theirs.

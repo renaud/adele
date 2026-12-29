@@ -1,0 +1,51 @@
+# Records the live feed of the Open Glider Network, for the dataset ogn_aprs_ch (D39). Not a fetch:
+# it runs all the time, beside adele. Installed by deploy/ogn-recorder.sh.
+# A stop loses the feed of that time for good: OGN has no history.
+[Unit]
+Description=adele: records the OGN live feed (FLARM and FANET over Switzerland)
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+User=adele-ogn
+Group=adele-ogn
+UMask=0027
+# + : as root. The table of nft limits what this user may reach (adele-ogn.nft)
+ExecStartPre=+/usr/sbin/nft -f /opt/adele/deploy/adele-ogn.nft
+ExecStart=/opt/adele/server/.venv/bin/python -I -u /opt/adele/datasets/ogn_aprs_ch/recorder.py --dir /var/lib/adele-ogn --run-dir /run/adele-ogn
+ExecStopPost=+-/usr/sbin/nft delete table inet adele_ogn
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+# The hours, readable by the group adele-ogn: the user adele is in it (the fetches), adele-query is not
+StateDirectory=adele-ogn
+StateDirectoryMode=0750
+# The key of the day's pseudonyms: in memory, kept over a restart of the service, lost at a reboot
+RuntimeDirectory=adele-ogn
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+# Measured on the Mac: 32 MB over 24 simulated summer hours, 70 MB with the real device database (D39)
+MemoryMax=256M
+MemorySwapMax=0
+CPUQuota=50%
+TasksMax=16
+OOMScoreAdjust=800
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+WorkingDirectory=/tmp
+InaccessiblePaths=-/etc/adele -/var/lib/adele -/var/log/adele
+
+[Install]
+WantedBy=multi-user.target

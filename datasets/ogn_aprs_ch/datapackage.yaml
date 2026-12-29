@@ -1,0 +1,197 @@
+# Definitions (titles, descriptions, labels, warnings) are Renaud's (skills/add-dataset). Every
+# definition below is a draft by Claude (2026-12-29) until he changes or confirms it. Structure
+# (tables, keys, types, refresh) by Claude. Facts and measurements: the docstrings of fetch.py and
+# recorder.py; why a recorder runs beside adele: D39.
+name: ogn_aprs_ch
+title: Positions of gliders, paragliders and other aircraft with FLARM or FANET over Switzerland (Open Glider Network, recorded live)  # draft by Claude
+# draft by Claude
+description: >-
+  Every position that an aircraft with a FLARM or FANET device sent by radio over Switzerland and
+  about 50 km around it, as heard by the ground stations of the Open Glider Network (OGN): time,
+  place, altitude, climb, turn rate, speed and type of aircraft, about every 2 to 5 seconds in
+  flight. Meant for finding thermals per region and hour. OGN keeps no history, so the data starts
+  when adele's recorder started, and an hour in which the recorder was not connected is lost (table
+  recording). Aircraft with ADS-B only are not in it. Addresses are replaced by a code that changes
+  every day; pilots who opted out are left out.
+licenses:
+  - name: ODbL-1.0
+    path: https://www.glidernet.org/ogn-data-usage/
+    title: 'ODbL, with two rules of OGN: "When you re-distribute OGN data, you must follow DDB tracking privacy choices. You do not re-distribute OGN data older than 24 hours".'
+sources:
+  - title: Open Glider Network, live feed (APRS)
+    path: https://wiki.glidernet.org/wiki:ogn-flavoured-aprs
+  - title: Open Glider Network, device database (who must not be tracked)
+    path: https://ddb.glidernet.org/
+resources:
+  - name: positions
+    description: One row per reception - one position heard by one ground station. A position heard by three stations has three rows.  # draft by Claude
+    schema:
+      primaryKey: [received_hour, seq]
+      fields:
+        - name: received_hour
+          type: datetime
+          description: The hour in which the row arrived, UTC. Filter on it to read few files; it is the hour of valid_at except for rows that arrived late (99 % arrive within 8.5 s).  # draft by Claude
+        - name: seq
+          type: integer
+          description: Place of the row in the file of its hour, from 0. Only there to make the key unique.  # draft by Claude
+        - name: valid_at
+          type: datetime
+          description: Time of the position, UTC, to the second.  # draft by Claude
+        - name: received_at
+          type: datetime
+          description: Time at which adele's recorder received the row, UTC.  # draft by Claude
+        - name: device
+          type: string
+          # draft by Claude
+          description: >-
+            Code of the device, 6 hex digits, in place of its address. The same device keeps its code
+            for one UTC day (time of arrival); the next day it has another one.
+        - name: aircraft_type
+          type: string
+          description: Type of aircraft, as its owner set it in the device.  # draft by Claude
+          categories:  # labels: draft by Claude, after the OGN wiki
+            - {value: glider, label: "Glider or motor glider"}
+            - {value: tow_plane, label: "Tow plane"}
+            - {value: helicopter, label: "Helicopter, gyrocopter"}
+            - {value: parachute, label: "Skydiver"}
+            - {value: drop_plane, label: "Drop plane for skydivers"}
+            - {value: hang_glider, label: "Hang glider"}
+            - {value: paraglider, label: "Paraglider"}
+            - {value: piston_aircraft, label: "Aircraft with piston engine"}
+            - {value: jet_aircraft, label: "Aircraft with jet or turboprop engine"}
+            - {value: balloon, label: "Balloon"}
+            - {value: airship, label: "Airship"}
+            - {value: drone, label: "Drone"}
+            - {value: static_obstacle, label: "Static obstacle: not an aircraft"}
+            - {value: unknown, label: "Type not known"}
+            - {value: reserved_0, label: "Code 0, reserved"}
+            - {value: reserved_14, label: "Code 14, reserved"}
+        - name: address_type
+          type: string
+          description: Kind of address that the device used (before it was replaced).  # draft by Claude
+          categories:  # labels: draft by Claude
+            - {value: icao, label: "ICAO address of the aircraft"}
+            - {value: flarm, label: "Address of the FLARM or FANET device"}
+            - {value: ogn, label: "Address of an OGN tracker"}
+            - {value: unknown, label: "Unknown or random"}
+        - name: protocol
+          type: string
+          description: The radio system that sent the position. A device can use both, under the same code.  # draft by Claude
+          categories:  # labels: draft by Claude
+            - {value: flarm, label: "FLARM: gliders, small aircraft, helicopters, some paragliders"}
+            - {value: fanet, label: "FANET: mostly paragliders and hang gliders"}
+        - {name: latitude, type: number, unit: degree_north, description: "Latitude, WGS84."}  # draft by Claude
+        - {name: longitude, type: number, unit: degree_east, description: "Longitude, WGS84."}  # draft by Claude
+        - {name: altitude, type: number, unit: m, description: "Altitude above mean sea level, from GPS."}  # draft by Claude
+        - {name: height_above_ground, type: integer, unit: m, description: "Height above ground, on the rows whose ground station computes it (about a quarter); null on the others."}  # draft by Claude
+        - {name: climb, type: number, unit: m/s, description: "Vertical speed, positive upwards."}  # draft by Claude
+        - {name: turn_rate, type: number, unit: degree/s, description: "Turn rate, positive to the right. Steps of 0.3. Null when the device doesn't send it."}  # draft by Claude
+        - {name: ground_speed, type: number, unit: km/h, description: "Speed over ground."}  # draft by Claude
+        - {name: track, type: integer, unit: degree, description: "Direction of flight over ground, from north, clockwise."}  # draft by Claude
+        - {name: receiver, type: string, description: "Name of the ground station that heard the position (table receivers)."}  # draft by Claude
+        - {name: signal_quality, type: number, unit: dB, description: "Signal-to-noise ratio at the ground station. OGN: 4 to 5 dB is about the limit."}  # draft by Claude
+        - {name: error_count, type: integer, description: "Bit errors corrected at reception. OGN recommends leaving out rows with more than 5."}  # draft by Claude
+        - name: suspect
+          type: string
+          description: A known problem of the row, null for none. The values are kept as received; leave these rows out.  # draft by Claude
+          categories:  # draft by Claude
+            - {value: changing_type, label: "The device showed 3 or more aircraft types within the hour: probably a ground station that decodes noise. All its rows of the hour are marked"}
+            - {value: impossible_value, label: "Speed above 1,200 km/h, altitude above 15,000 m, or a climb at the limit of its field (50.8 m/s)"}
+  - name: receivers
+    description: One row per message of a ground station - its position (about every 2 minutes) or its status (about every 5 minutes).  # draft by Claude
+    schema:
+      primaryKey: [received_hour, seq]
+      fields:
+        - {name: received_hour, type: datetime, description: "The hour in which the row arrived, UTC."}  # draft by Claude
+        - {name: seq, type: integer, description: "Place of the row in the file of its hour, from 0."}  # draft by Claude
+        - {name: valid_at, type: datetime, description: "Time of the message, UTC."}  # draft by Claude
+        - {name: received_at, type: datetime, description: "Time at which adele's recorder received the row, UTC."}  # draft by Claude
+        - {name: receiver, type: string, description: "Name of the ground station."}  # draft by Claude
+        - {name: latitude, type: number, unit: degree_north, description: "Latitude of the station; null on a status message."}  # draft by Claude
+        - {name: longitude, type: number, unit: degree_east, description: "Longitude of the station; null on a status message."}  # draft by Claude
+        - {name: altitude, type: number, unit: m, description: "Altitude of the station above sea level; null on a status message."}  # draft by Claude
+        - {name: version, type: string, description: "Version of the station's software; null on a position message."}  # draft by Claude
+        - {name: aircraft_now, type: integer, description: "Number of aircraft that the station hears now (status messages; the OGN wiki doesn't define it)."}  # draft by Claude
+        - {name: aircraft_last_hour, type: integer, description: "Number of aircraft that the station heard in the last hour (status messages; the OGN wiki doesn't define it)."}  # draft by Claude
+        - {name: noise, type: number, unit: dB, description: "Radio noise at the station against its internal reference (status messages)."}  # draft by Claude
+  - name: recording
+    description: One row per hour that the recorder closed. It tells an hour without aircraft from an hour without recording.  # draft by Claude
+    adele:
+      resolution:
+        - {from: "2026-12-29", value: PT1H}
+    schema:
+      primaryKey: [received_hour]
+      fields:
+        - {name: received_hour, type: datetime, description: "Start of the hour, UTC; joins with the other two tables."}  # draft by Claude
+        - {name: delivery_start, type: datetime, description: "Start of the hour, UTC (the same value)."}  # draft by Claude
+        - {name: connected_s, type: number, unit: s, description: "Seconds of the hour during which the recorder received the feed. 3,600 for a whole hour; a missing hour means that the recorder did not run."}  # draft by Claude
+        - {name: connections, type: integer, description: "Number of connections opened in the hour; 0 when one lasted through it."}  # draft by Claude
+        - {name: lines, type: integer, description: "Lines of the feed received, of every kind (ADS-B included)."}  # draft by Claude
+        - {name: positions, type: integer, description: "Rows of the table positions."}  # draft by Claude
+        - {name: opted_out, type: integer, description: "FLARM and FANET positions left out because the pilot does not want to be tracked."}  # draft by Claude
+        - {name: receivers, type: integer, description: "Rows of the table receivers."}  # draft by Claude
+adele:
+  format_version: 2
+  window: received_hour  # each hour file is read once
+  partition: day
+  refresh:
+    every: PT1H  # deploy/ogn-recorder.sh sets the tick to minute 7: the hour is closed by then
+    lookback: P1D
+    horizon: PT1H
+    max_window: PT3H  # after a long stop: a summer hour can hold 1 M rows or more
+    timeout: PT20M
+  revisions: none  # a closed hour never changes
+  # drafts by Claude
+  warnings:
+    # for the footer, once D20 is built
+    - >-
+      One position has one row per ground station that heard it (up to 12). Before counting or
+      averaging, keep one row per (device, valid_at).
+    - >-
+      Leave out the rows where suspect is not null. In the 23 minutes recorded on the evening of
+      2026-12-29, two such devices gave half of the rows.
+    - >-
+      A device has a new code every UTC day, and also after a restart of the server: count
+      devices per day, never over several days.
+    - >-
+      No aircraft does not mean no thermal. Pilots fly on good days, near known sites; mountains
+      hide low aircraft from the ground stations; pilots who opted out, and paragliders without
+      FANET or FLARM, are missing. Check the tables recording and receivers before reading a zero.
+    - >-
+      Climb is not only thermals: helicopters and piston aircraft climb with their engine, a glider
+      behind a tow plane climbs too, and so does a paraglider in the wind along a slope.
+  # Questions and SQL drafted by Claude (2026-12-29); no verified_at until Renaud confirms the results.
+  examples:
+    - question: How many devices of each type flew (faster than 15 km/h) in the last 24 hours of the recording?  # draft by Claude
+      sql: |
+        SELECT aircraft_type,
+               count(DISTINCT device) FILTER (WHERE ground_speed > 15) AS devices_flying,
+               count(DISTINCT device) AS devices
+        FROM ogn_aprs_ch.positions
+        WHERE received_hour > (SELECT max(received_hour) FROM ogn_aprs_ch.recording) - INTERVAL 24 HOUR
+          AND suspect IS NULL
+        GROUP BY aircraft_type
+        ORDER BY devices_flying DESC
+    - question: Did the recorder miss a part of the last 24 hours?  # draft by Claude
+      sql: |
+        SELECT count(*) AS hours_recorded, round(sum(connected_s) / 3600, 2) AS hours_connected,
+               max(received_hour) AS last_hour
+        FROM ogn_aprs_ch.recording
+        WHERE received_hour > (SELECT max(received_hour) FROM ogn_aprs_ch.recording) - INTERVAL 24 HOUR
+    # Always one row, also on a day without any glider.
+    - question: In the last 24 hours, how many minutes did gliders, hang gliders and paragliders climb while circling, and how fast on average?  # draft by Claude
+      sql: |
+        WITH fixes AS (
+          SELECT DISTINCT ON (device, valid_at) device, valid_at, climb, turn_rate
+          FROM ogn_aprs_ch.positions
+          WHERE received_hour > (SELECT max(received_hour) FROM ogn_aprs_ch.recording) - INTERVAL 24 HOUR
+            AND aircraft_type IN ('glider', 'hang_glider', 'paraglider')
+            AND suspect IS NULL AND coalesce(error_count, 0) <= 5
+          ORDER BY device, valid_at, signal_quality DESC),
+        minutes AS (
+          SELECT device, date_trunc('minute', valid_at) AS minute, avg(climb) AS climb
+          FROM fixes
+          GROUP BY ALL
+          HAVING avg(climb) > 0.5 AND avg(abs(turn_rate)) > 6)
+        SELECT count(*) AS device_minutes, count(DISTINCT device) AS devices, round(avg(climb), 2) AS mean_climb
+        FROM minutes

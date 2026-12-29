@@ -7,6 +7,7 @@ POC step 6 (TODOs.md). The units share one install and one data folder:
 | `adele-server.service` | `adele-server serve` (agent SQL) | `adele-query` | read-only (`ReadOnlyPaths=`) |
 | `adele-caddy.service` | Caddy, HTTPS on 8443 (D35) | `adele-caddy` | none |
 | `adele-fetch@<id>.service` + `.timer`, one pair per dataset | `adele-server fetch <id> --if-due`, every minute | `adele` | read-write |
+| `adele-ogn.service` | the recorder of the OGN feed, all the time (D39) | `adele-ogn` | none; writes `/var/lib/adele-ogn` |
 
 One timer and one service per dataset (D27, 2026-11-15): fetches of different datasets run side
 by side, a slow one never delays another, and each dataset has its own journal, time limit and
@@ -189,3 +190,29 @@ memory and 2 GB of temporary files each (`[query]` of the config, defaults in `c
 checks after a fetch run in the fetch units, with their own limits (`[checks]`).
 Look: `journalctl -u adele-caddy`, `systemctl show -p MemoryPeak adele-server`,
 `/var/log/adele/queries.jsonl` (the key's name, the SQL, `waited_ms`).
+
+## The recorder of the OGN feed
+
+Decided 2026-12-29 (D39). OGN keeps no history, so a service records its feed and the dataset
+`ogn_aprs_ch` reads the closed hours.
+
+```bash
+# 1. after the push: user, service, network rules, checks, the hourly fetch
+ssh s 'sudo bash -s' < deploy/ogn-recorder.sh 2>&1 | tee deploy/ogn-recorder.txt
+# 2. the copy on the Mac: once by hand, then every Sunday
+deploy/ogn-backup.sh
+deploy/ogn-backup.sh --install
+```
+
+```
+/var/lib/adele-ogn/          adele-ogn:adele-ogn 0750 (adele is in the group, adele-query is not)
+  open/                      the current hour
+  hours/                     closed hours: <hour>.positions.gz, .receivers.gz, .json. No other copy exists
+  ddb.json                   the devices that must not be tracked, read once a day
+/run/adele-ogn/key.json      the key of the day's codes, 0600: never copy it
+```
+
+Look: `journalctl -u adele-ogn` (one line per hour: seconds connected, lines kept and dropped), the
+table `ogn_aprs_ch.recording`. A restart of the service loses some seconds. A new version of
+`recorder.py` runs only after `systemctl restart adele-ogn`. The service stops recording below 5 GB of
+free disk and goes on by itself above it.
