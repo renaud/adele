@@ -244,8 +244,9 @@ Found on 2026-12-27 (fixes deployed the same day, 19:53 UTC):
   cause is a late publication: the fetches that succeeded until 2026-12-22 21:01 UTC got the other zones and not
   this one, then the day left the lookback (P3D). November: cause not known (the journal starts on
   2026-12-15). On 2026-12-29 ENTSO-E serves the four except `DE_LU` 11-20. Lookback P3D --> P45D
-  (Renaud, 2026-12-29), still one request per zone: it also fills these holes if it is deployed before
-  2027-01-04. To deploy, then check the holes. Not done: a check that reports a missing zone.
+  (Renaud, 2026-12-29), still one request per zone. Deployed on 2026-12-29 at 08:52 UTC: the fetch of 09:00
+  stored the three days (288 rows). Only `DE_LU` 11-20 is missing. Not done: a check that reports a missing
+  zone.
 - `entsoe_load`, `actual`: the hours 2026-12-22 13:00 and 12-27 13:00 UTC are missing at ENTSO-E too.
 
 Checks, now possible:

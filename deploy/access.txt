@@ -1,10 +1,10 @@
 == 1. checks
-runs: 7e1e95b 2026-11-23; 14 GB free
+runs: e4f5574 2026-12-27; 14 GB free
                total        used        free      shared  buff/cache   available
-Mem:            7940        2390        4256          30        1634        5550
-Swap:           4095         389        3706
+Mem:            7940        2115        3684          17        2489        5824
+Swap:           4095         642        3453
 == 2. code
-now: e4f5574 2026-12-27
+now: 83cec5c 2026-12-29
 ok  swissgrid_tsi: tables swissgrid_tsi.tsi
 ok  weathernext3: tables weathernext3.solar_radiation, weathernext3.weather
 == 3. the query server, with its limits
@@ -20,10 +20,10 @@ uid=5102(adele-caddy) gid=985(adele-caddy) groups=985(adele-caddy)
 already there
 v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=
 == 5. Caddyfile
-{"level":"info","ts":1798401180.0073442,"logger":"tls.cache.maintenance","msg":"started background certificate maintenance","cache":"0x33f61857b000"}
-{"level":"info","ts":1798401180.0096102,"logger":"http.auto_https","msg":"automatic HTTP->HTTPS redirects are disabled","server_name":"srv0"}
-{"level":"info","ts":1798401180.0110173,"logger":"http","msg":"servers shutting down with eternal grace period"}
-{"level":"info","ts":1798401180.0111566,"logger":"tls.cache.maintenance","msg":"stopped background certificate maintenance","cache":"0x33f61857b000"}
+{"level":"info","ts":1798534301.7237492,"logger":"tls.cache.maintenance","msg":"started background certificate maintenance","cache":"0x18831a94ce00"}
+{"level":"info","ts":1798534301.7258592,"logger":"http.auto_https","msg":"automatic HTTP->HTTPS redirects are disabled","server_name":"srv0"}
+{"level":"info","ts":1798534301.7260962,"logger":"tls.cache.maintenance","msg":"stopped background certificate maintenance","cache":"0x18831a94ce00"}
+{"level":"info","ts":1798534301.7261097,"logger":"http","msg":"servers shutting down with eternal grace period"}
 Valid configuration
 == 6. adele-caddy.service
 active
