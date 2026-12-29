@@ -97,7 +97,8 @@ adele:
       and district, from the last run that covered it, so each older run holds only the hours
       that the next run didn't cover (about 24, mostly hours that had started before the run).
       In that history a lead of 12 h or more (delivery_start - issued_at) is 1.1 % of the rows:
-      no day-ahead forecast exists before adele's first fetch. From then on each run is whole.
+      no day-ahead forecast exists before adele's first fetch. From then on each run is whole:
+      the first one is the run of 2026-12-29 14:00 UTC.
     - >-
       The two models differ in level, not only in columns: the national daily forecast of v1 was
       about 0.41 of bfe_pv_estimate in July 2026, that of v2 about 1.0 (0.95 to 1.08 per month,
@@ -112,21 +113,21 @@ adele:
   # Questions and SQL drafted by Claude (2026-11-16), run on the backfill of that day; no
   # verified_at until Renaud confirms the results.
   examples:
-    # A day before 2026-11-17 has no day-ahead run: the runs before adele's first fetch are partial.
-    - question: Day-ahead forecast of the national PV for each hour of the local day 2026-11-17, from the last run issued before that day, with the 5-95 % range?  # draft by Claude
+    # A day before 2026-12-30 has no day-ahead run on the server: the runs before its first fetch are partial.
+    - question: Day-ahead forecast of the national PV for each hour of the local day 2026-12-30, from the last run issued before that day, with the 5-95 % range?  # draft by Claude
       sql: |
         WITH run AS (
           SELECT max(issued_at) AS issued_at
           FROM bfe_pv_forecast.by_district
-          WHERE issued_at < TIMESTAMPTZ '2026-11-17 00:00:00+01')
+          WHERE issued_at < TIMESTAMPTZ '2026-12-30 00:00:00+01')
         SELECT f.delivery_start, any_value(f.issued_at) AS issued_at,
                round(sum(f.production_mwh), 1) AS pv_mwh,
                round(sum(f.total_p5_mwh), 1) AS p5_mwh,
                round(sum(f.total_p95_mwh), 1) AS p95_mwh
         FROM bfe_pv_forecast.by_district AS f
         JOIN run USING (issued_at)
-        WHERE f.delivery_start >= TIMESTAMPTZ '2026-11-17 00:00:00+01'
-          AND f.delivery_start <  TIMESTAMPTZ '2026-11-18 00:00:00+01'
+        WHERE f.delivery_start >= TIMESTAMPTZ '2026-12-30 00:00:00+01'
+          AND f.delivery_start <  TIMESTAMPTZ '2026-12-31 00:00:00+01'
         GROUP BY f.delivery_start
         ORDER BY f.delivery_start
     - question: National forecast (v2 runs) against the dashboard's estimate of the same hour, by lead (delivery_start - issued_at)?  # draft by Claude
