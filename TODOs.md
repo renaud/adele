@@ -233,20 +233,21 @@ Found on 2026-12-27 (fixes deployed the same day, 19:53 UTC):
   2026-12-10 22:30 UTC. Backfill ok on 2026-12-27 (lane `activated`, 3083 rows changed), no hole left.
 - [ ] The same dataset holds 105 aFRR prices twice, 2026-11-26 23:00 to 2026-11-27 13:00 UTC (`generation`
   and `mixed`, same price): ENTSO-E changed the type after the first fetch, and `overwrite` keeps the
-  row of the old key. Remove the `generation` rows, or keep the warning: Renaud decides.
-- [ ] ICON-EU: Open-Meteo changed the grid, all 79 cells moved (up to 12 km). `openmeteo_previous_runs` has
+  row of the old key. Renaud, 2026-12-29: remove the `generation` rows. Written: `deploy/drop-afrr-twice.sh`
+  (one file, exactly 105 rows, a copy in /root), tried on synthetic files. Renaud runs it.
+- [x] ICON-EU: Open-Meteo changed the grid, all 79 cells moved (up to 12 km). `openmeteo_previous_runs` has
   a break at 2026-11-10 00:00 UTC; Open-Meteo now serves the new grid from about 2026-10-06. The check of
-  `openmeteo_stations` expects 77 cells now, and both descriptors have a warning (drafts). Renaud decides:
-  fetch 2026-10-06 to 11-10 again (3 windows of 13 days), which moves the break to the source's date.
+  `openmeteo_stations` expects 77 cells now, and both descriptors have a warning (drafts).
+  Not fetched again from 2026-10-06 to 11-10 (Renaud, 2026-12-29: not needed): the break stays at 2026-11-10.
   `openmeteo_stations` is ok since its fetch of 2026-12-28 00:00 UTC.
-- [ ] `entsoe_day_ahead_prices` has holes of whole delivery days (found 2026-12-29, since 2026-11-17): `DE_LU`
+- [x] `entsoe_day_ahead_prices` has holes of whole delivery days (found 2026-12-29, since 2026-11-17): `DE_LU`
   2026-11-20, 11-21 and 12-19, `FR` 11-21. The status is ok: nothing checks for a missing zone. For 12-19 the
   cause is a late publication: the fetches that succeeded until 2026-12-22 21:01 UTC got the other zones and not
   this one, then the day left the lookback (P3D). November: cause not known (the journal starts on
   2026-12-15). On 2026-12-29 ENTSO-E serves the four except `DE_LU` 11-20. Lookback P3D --> P45D
   (Renaud, 2026-12-29), still one request per zone. Deployed on 2026-12-29 at 08:52 UTC: the fetch of 09:00
-  stored the three days (288 rows). Only `DE_LU` 11-20 is missing. Not done: a check that reports a missing
-  zone.
+  stored the three days (288 rows). Only `DE_LU` 11-20 is missing. The check
+  `complete_delivery_days_per_zone` now reports a missing zone or a day not covered whole (all days since 2015).
 - `entsoe_load`, `actual`: the hours 2026-12-22 13:00 and 12-27 13:00 UTC are missing at ENTSO-E too.
 
 Checks, now possible:
@@ -269,9 +270,11 @@ Checks, now possible:
      `resolution` as text, and the list of all datasets, its card and its queries answered 500 from 12:55 UTC on
      (`has_durations` in `catalog.py`, with a test). And no fetch ran from 2026-11-16 to 2026-12-29, so the
      day-ahead runs of `bfe_pv_forecast` between these dates are lost at the source;
-  2. then alone `start meteoswiss_satellite`: about 62 GB to download, 362 MB stored. Stop the timer of
-     `weathernext3` meanwhile: 3.3 GB at its peak, up to 1.7 GB for the satellite, 4.5 GB for all fetches;
-  3. then `deploy/spread-fetches.sh` (it refuses to run while the timer of a daily dataset is off).
+  2. [x] `start meteoswiss_satellite`, alone: ok on 2026-12-29, 17:37 to 18:05 UTC, about 1 minute per year,
+     with the timer of `weathernext3` off meanwhile (3.3 GB at its peak, up to 1.7 GB for the satellite, 4.5 GB
+     for all fetches);
+  3. [x] `deploy/spread-fetches.sh`: 19 slots since 2026-12-29, 18:15 UTC. All 44 datasets ok.
+  Left: look at the first night with the slots (2026-12-30).
   Tried on the Mac on 2026-12-29 against the sources: the five small ones whole, status ok; a few weeks of
   the six others, fetched without error. WP5.11 changes the same two scripts in its worktree (its slots
   02:22 and 02:38 are left free): keep both sides when it lands.
