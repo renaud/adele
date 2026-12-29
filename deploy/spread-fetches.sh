@@ -4,19 +4,24 @@
 # hourly, 3-hourly and 6-hourly ones: 30 of 32 datasets. The machine's monitoring reports more than
 # 85 % CPU for 5 minutes (1,125 CPU s of adele on 2026-11-23, almost all in 6 minutes of 4 cores),
 # and the memory cap kills fetches at that time. This script, as root:
-# 1. gives each of the 14 daily datasets a slot between 00:08 and 02:15 UTC (SLOTS below), through a
+# 1. gives each of the 19 daily datasets a slot (SLOTS below; 18 of them from 00:08 to 03:15 UTC), through a
 #    drop-in on its timer. The slots keep 8 minutes from minute 0 (the hourly fetches) and minute 30
 #    (weathernext3), and 7 minutes from each other; heavy and light datasets alternate. The
 #    timer doesn't tick between 00:00 and its slot. From the slot on it ticks every 10 minutes until
 #    the end of the day, not every minute: a tick lost to a reboot, or to a backfill that holds
 #    the lock, is made up 10 minutes later. A dataset fetched in its day is not due again, so the
-#    other ticks do nothing;
+#    other ticks do nothing. meteoswiss_satellite has its slot at 13:08: MeteoSwiss publishes the files of
+#    a day the next day at about 12:20 UTC, and a fetch at night would store them half a day later;
 # 2. limits adele's fetches together to 2.5 of the 4 cores (CPUQuota=250%) and gives them a low
 #    share when others want the CPU (CPUWeight=20, the default is 100): systemctl set-property on
 #    the slice that memory-guard.sh caps. The query server is not in that slice.
 # It changes no code and needs no pull. It starts no fetch: today's daily fetches are done, the
 # slots count from the next UTC day. `describe` still says that the next fetch of a daily dataset is
 # at 00:00 (next_fetch_eta doesn't know the timers).
+#
+# Again for the five daily datasets of WP5.6, WP5.8 and WP5.9 (2026-12-29), once their backfills are done: the
+# script changes nothing while the timer of a daily dataset is off. 02:22 and 02:38 are left free for
+# WP5.11 (eprofile_ch, eprofile_neighbours).
 #
 # Run from the repository root on the Mac:
 #   ssh s 'sudo bash -s' < deploy/spread-fetches.sh 2>&1 | tee deploy/spread-fetches.txt
@@ -47,7 +52,12 @@ meteoswiss_smn_tenmin 01:38
 openmeteo_previous_runs 01:45
 entsoe_installed_capacity 01:52
 meteoswiss_obs_daily 02:08
-iem_metar 02:15"
+iem_metar 02:15
+bfe_production_plants 02:45
+aeronet 02:52
+dwd_gwl_rea 03:08
+ebas_aerosol 03:15
+meteoswiss_satellite 13:08"
 
 [ "$(id -u)" = 0 ] || { echo "run as root"; exit 1; }
 fail() { echo "FAILED: $*"; exit 1; }

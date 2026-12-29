@@ -136,6 +136,43 @@ EOF
 ds entsoe_activated_balancing_prices --start 2026-12-01
 EOF
     ;;
+    # The 11 datasets of WP5.6, WP5.8 and WP5.9 (2026-12-29), one lane each, named like the dataset.
+    # Ten of them in turn, the short ones first (about 5 h, of which 3 h for bfe_pv_forecast):
+    #   backfill.sh chain bfe_production_plants solar_eclipses dwd_gwl_rea dwd_objective_weather_types \
+    #     grams_weather_regimes dwd_gwl_hess_brezowsky bfe_pv_estimate aeronet ebas_aerosol bfe_pv_forecast
+    # then, alone: backfill.sh start meteoswiss_satellite
+    # then the slots of the five daily ones: deploy/spread-fetches.sh.
+    # The first dates are those of the sources, as in the backfills on the Mac (2026-11-16).
+    # No time column: one call gives the whole table, --start only makes one window.
+    bfe_production_plants|solar_eclipses) echo "ds $1 --start 2026-12-01 --step-days 366" ;;
+    # The source's file (Hess-Brezowsky: all its PDFs, 10 min on the Mac) holds the whole history and is
+    # read whole at each call: one window.
+    dwd_gwl_rea) echo "ds dwd_gwl_rea --start 1940-01-01 --step-days 40000" ;;
+    dwd_objective_weather_types) echo "ds dwd_objective_weather_types --start 1979-07-01 --step-days 40000" ;;
+    grams_weather_regimes) echo "ds grams_weather_regimes --start 1950-01-01 --step-days 40000" ;;
+    dwd_gwl_hess_brezowsky) echo "ds dwd_gwl_hess_brezowsky --start 2010-01-01 --step-days 40000" ;;
+    # Windows of a year (adele.refresh.max_window), about 1 min each on the Mac.
+    aeronet) echo "ds aeronet --start 2001-07-01" ;;
+    ebas_aerosol) echo "ds ebas_aerosol --start 2004-01-01" ;;
+    # The dashboard answers 6 hours at a time. Measured 2026-12-29 from the Mac: 10 s per day of data
+    # for the estimate (30 days: 5 min, limit PT10M), 13 s for the forecast, which reads 22 days more
+    # than its window (31 days: 12 min, limit PT20M; 60 days would take 18). The forecast by quarter: a
+    # lane started again after a failure skips the quarters that are done.
+    bfe_pv_estimate) echo "ds bfe_pv_estimate --start 2026-07-12 --step-days 30" ;;
+    bfe_pv_forecast) cat <<'EOF'
+bf bfe_pv_forecast --start 2025-10-01 --end 2026-01-01 --step-days 31
+bf bfe_pv_forecast --start 2026-01-01 --end 2026-04-01 --step-days 31
+bf bfe_pv_forecast --start 2026-04-01 --end 2026-07-01 --step-days 31
+bf bfe_pv_forecast --start 2026-07-01 --end 2026-10-01 --step-days 31
+ds bfe_pv_forecast --start 2026-10-01 --step-days 31
+EOF
+    ;;
+    # About 62 GB downloaded, 362 MB stored. One item per calendar year: a year is one window (its SrelD
+    # file is downloaded once), and a lane started again goes on at the year that failed. A window takes
+    # up to 1.7 GB (synthetic files, Mac), under the same memory cap as weathernext3 at minute 30.
+    meteoswiss_satellite)
+      for y in $(seq 2004 2025); do echo "bf meteoswiss_satellite --start $y-01-01 --end $((y + 1))-01-01"; done
+      echo "ds meteoswiss_satellite --start 2026-01-01" ;;
     *) return 1 ;;
   esac
 }

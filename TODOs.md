@@ -262,11 +262,15 @@ Checks, now possible:
 - [ ] WP9: first key for a user outside the team (`deploy/add-key.sh`). Deployed
   on 2026-11-23 at 13:39 UTC: D36 (`/health` without a key says only that adele is up, no
   `/openapi.json`), and a key for the user `claude` of the server, so that agents read the statuses.
-- [ ] WP5.6, WP5.8, WP5.9 (11 datasets): on the server since 2026-12-27, without data. To do: one lane
-  each in `deploy/backfill.sh`, and a slot in `deploy/spread-fetches.sh` for the five daily ones
-  (`bfe_production_plants`, `meteoswiss_satellite`, `aeronet`, `ebas_aerosol`, `dwd_gwl_rea`): that script
-  refuses to run while a daily dataset has no slot. `/health` gives the 11 as `failing` until their
-  backfill. The satellite downloads about 62 GB (362 MB stored).
+- [ ] WP5.6, WP5.8, WP5.9 (11 datasets): on the server since 2026-12-27, without data; `/health` gives them as
+  `failing` until their backfill. Written on 2026-12-29 (Claude): a lane each in `deploy/backfill.sh`, and the
+  slots of the five daily ones in `deploy/spread-fetches.sh`. Renaud, after a push and `deploy/access.sh`:
+  1. the chain of ten lanes (the command is in `lane_items`), about 5 h;
+  2. then alone `start meteoswiss_satellite`: about 62 GB to download, 362 MB stored;
+  3. then `deploy/spread-fetches.sh` (it refuses to run while the timer of a daily dataset is off).
+  Tried on the Mac on 2026-12-29 against the sources: the five small ones whole, status ok; a few weeks of
+  the six others, fetched without error. WP5.11 changes the same two scripts in its worktree (its slots
+  02:22 and 02:38 are left free): keep both sides when it lands.
 
 Small:
 
