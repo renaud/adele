@@ -116,6 +116,23 @@ def test_the_periods_of_the_files_join_into_those_of_the_table(table, name):
     assert periods == whole_table(cfg.data_dir, t)
 
 
+def test_a_resolution_as_text_is_a_field_like_any_other(env):
+    """ebas_aerosol has a text (PT59M or PT1H): the list of all datasets answered 500 because of it."""
+    cfg, _, _ = env
+    path = cfg.datasets_dir / "test_prices" / "datapackage.yaml"
+    path.write_text(path.read_text().replace("{name: resolution, type: duration}", "{name: resolution, type: string}"))
+    catalog = load_catalog(cfg.datasets_dir)
+    t = catalog["test_prices"].tables["prices"]
+    d = storage.table_dir(cfg.data_dir, t)
+    d.mkdir(parents=True)
+    duckdb.sql(f"""COPY (SELECT 'A' AS zone, TIMESTAMPTZ '2026-01-01 00:30:00+00' AS delivery_start,
+                                'PT59M' AS resolution, 1.0::DOUBLE AS price)
+                   TO '{d / "2026-01.parquet"}' (FORMAT parquet)""")
+    facts = render.table_facts(cfg.data_dir, t)
+    assert (facts.rows, facts.first, facts.periods) == (1, utc(2026, 1, 1, 0, 30), [])
+    assert "test_prices | Synthetic prices | ? | 2026-01-01 00:30Z" in render.render_list(cfg, catalog)
+
+
 @pytest.mark.parametrize("seed", range(5))
 def test_the_same_for_random_gaps_and_changes_with_old_versions(env, tmp_path, seed):
     cfg, _, _ = env

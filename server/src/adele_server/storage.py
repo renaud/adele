@@ -428,7 +428,7 @@ def file_facts(con: duckdb.DuckDBPyConnection, data_dir: Path, table: Table, fil
     versions = (con.execute(f"SELECT count(*) FROM read_parquet({sql_str(file)})").fetchone()[0]
                 if table.versioned else None)
     periods = ()
-    if table.time_field == DELIVERY_FIELD and "resolution" in table.field_names:
+    if table.has_durations:
         periods = tuple(_runs(con, src, [k for k in table.primary_key if k != DELIVERY_FIELD]))
     return FileFacts(rows, first, last, versions, tuple(window) if has_window else None, periods)
 

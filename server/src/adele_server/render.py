@@ -133,7 +133,7 @@ def join_facts(t: Table, files: list[storage.FileFacts], types: dict[str, str], 
     windows = [f.window for f in files if f.window and f.window[0] is not None]
     if t.time_field != DELIVERY_FIELD:
         periods = []  # instants, calendar periods, no time column: no resolution
-    elif "resolution" in t.field_names and any(f.rows for f in files):
+    elif t.has_durations and any(f.rows for f in files):
         periods = join_periods(files)
     else:
         periods = [{"series": None, "resolution": r["value"], "first": r["from"], "last": None} for r in t.resolution]

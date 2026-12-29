@@ -129,6 +129,13 @@ class Table:
         return self.time_field is not None
 
     @property
+    def has_durations(self) -> bool:
+        """True if each row gives the length of its interval: delivery_start and a `resolution` of type duration.
+        A `resolution` of another type (a text such as PT59M) is a field like any other."""
+        return self.time_field == DELIVERY_FIELD and any(
+            f["name"] == "resolution" and f.get("type") == "duration" for f in self.fields)
+
+    @property
     def window_is_date(self) -> bool:
         """The window is the table's date column: a fetch keeps a period that overlaps the window (D26)."""
         return self.window in DATE_FIELDS
