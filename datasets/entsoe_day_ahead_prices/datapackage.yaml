@@ -39,7 +39,7 @@ adele:
   secrets: [ENTSO_TOKEN]
   refresh:
     every: PT1H  # proposal: prices of the next day appear around 13:00 CET
-    lookback: P3D
+    lookback: P45D  # ENTSO-E published DE_LU for 2026-12-19 more than 3 days late; still 1 request per zone
     horizon: P2D
   revisions: overwrite
   # The sketch's `resolution` periods (PT1H from 2015-01-01, PT15M from 2025-10-01) are left
