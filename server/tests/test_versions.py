@@ -323,7 +323,8 @@ def test_describe_and_footer_explain_the_versions(load):
 
     assert "versions since" not in footer("SELECT count(*) FROM test_load.load")
     assert "versions since" in footer("SELECT count(*) FROM test_load.load_versions")
-    assert "-- test_load: as of 2026-" in footer("SELECT count(*) FROM test_load.load", dt.datetime.now(UTC))
+    now = dt.datetime.now(UTC)
+    assert f"-- test_load: as of {now:%Y-%m-%d}" in footer("SELECT count(*) FROM test_load.load", now)
 
 
 def test_versions_view_exists_only_for_append_only_tables(load):
