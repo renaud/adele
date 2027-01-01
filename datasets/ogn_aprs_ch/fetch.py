@@ -20,14 +20,19 @@ Measured on 30 minutes of the feed (2026-11-30, 12:46 to 13:16 UTC, a Monday; no
   hour of arrival: with the time of the fix, a late line would change an hour that is stored.
 - A flying device gives about 2,000 lines an hour. 21 bytes a row in Parquet.
 
-Measured on 8 minutes of the evening of 2026-12-29 (7 devices): two codes sent nonsense, with 3 and 4
-aircraft types within minutes, altitudes up to 65,300 m, 1,300 km/h and a climb at the limit of its field
-(9,999 ft/min) in 30 % of their rows. Each was heard by one ground station only, a different one: probably
-a station that decodes noise. The other five kept one type and plausible values. Hence `suspect`:
-changing_type for all rows of a device with MAX_TYPES types or more in an hour, impossible_value for a
-single row past a limit. The rows are kept. Over 23 minutes of
-that evening they were 2 of 14 devices and half of the rows.
-Sign and unit of climb and turn_rate, checked there against the change of altitude and track between two
+`suspect`: some ground stations decode noise as aircraft, with random types, altitudes up to 65,300 m and
+climbs at the limit of the field (9,999 ft/min). And of a real aircraft heard by 17 stations, a few
+messages have a wrong type. The share of the most common type tells the two apart. Measured on 38 hours
+(2026-12-29 20:00 to 2026-12-31 10:00 UTC; 2,181 pairs of device and hour; share of rows with an impossible
+speed, altitude or climb):
+- most common type in 70 % of the rows or more: 0 to 4.5 % of the rows of that type, 16 to 34 % of the others;
+- in less than 65 %: 23 % or more, of all types. Between the two: 10 pairs only.
+Hence MAIN_SHARE: below it no type is the device's own, and all its rows of the hour are marked
+(changing_type); above it only the rows of another type (other_type). The rows are kept. The first rule
+(3 types or more in an hour: all rows) came from 7 devices of one evening. On 2026-12-30 it marked 24 % of
+the rows, most of them of good aircraft (deploy/ogn-suspect.sh corrected the stored hours).
+
+Sign and unit of climb and turn_rate, checked on the evening of 2026-12-29 against the change of altitude and track between two
 positions (at most 6 s apart, 4-5 helicopters): climb, 221 pairs, median ratio 1.02, same sign in 98 %;
 turn_rate, 59 pairs, median ratio 0.95, same sign in 83 %. Few pairs for turn_rate: repeat with gliders.
 
@@ -53,7 +58,7 @@ UTC = dt.timezone.utc
 ALIVE_HOURS = 3
 MAX_UNREAD = 0.01  # share of the lines of a file that the parser may refuse
 
-MAX_TYPES = 3  # a device has one aircraft type; with this many in an hour it is not one device
+MAIN_SHARE = 0.7  # a device has one aircraft type: in an hour, the most common one has at least this share of its rows
 MAX_SPEED, MAX_ALTITUDE, MAX_CLIMB = 1200, 15_000, 50.7  # km/h, m, m/s
 
 FT, KT, FPM, ROT = 0.3048, 1.852, 0.3048 / 60, 3.0
@@ -154,11 +159,15 @@ def _frame(hour: dt.datetime, columns: dict[str, str], rows: list[tuple]) -> pd.
 
 
 def _suspect(df: pd.DataFrame) -> pd.Series:
+    """The marks of one hour."""
     out = pd.Series([None] * len(df), index=df.index, dtype="object")
     number = df[["ground_speed", "altitude", "climb"]].astype("float64")
     out[(number["ground_speed"] > MAX_SPEED) | (number["altitude"] > MAX_ALTITUDE)
         | (number["climb"].abs() >= MAX_CLIMB)] = "impossible_value"
-    out[df.groupby("device")["aircraft_type"].transform("nunique") >= MAX_TYPES] = "changing_type"
+    count = df.groupby(["device", "aircraft_type"])["device"].transform("size")
+    most, rows = count.groupby(df["device"]).transform("max"), df.groupby("device")["device"].transform("size")
+    out[count < most] = "other_type"
+    out[most / rows < MAIN_SHARE] = "changing_type"
     return out
 
 

@@ -78,10 +78,12 @@ def test_suspect_rows_are_marked_and_kept(mod):
     def rows(*r):
         return pd.DataFrame(r, columns=["device", "aircraft_type", "ground_speed", "altitude", "climb"])
 
+    # A: one type. B: no type has 70 % of the rows. C: 7 of 10 rows are of one type, only the others are marked
     got = mod._suspect(rows(("A", "glider", 100.0, 1000.0, 2.0), ("A", "glider", 100.0, 65300.0, 2.0), ("A", "glider", None, None, None),
                             ("B", "glider", 100.0, 1000.0, 2.0), ("B", "drone", 100.0, 1000.0, 2.0), ("B", "unknown", 1300.0, 1000.0, 2.0),
-                            ("C", "glider", 100.0, 1000.0, -50.79), ("C", "tow_plane", 100.0, 1000.0, 1.0)))
-    assert list(got) == [None, "impossible_value", None, *["changing_type"] * 3, "impossible_value", None]
+                            *[("C", "glider", 100.0, 1000.0, 2.0)] * 6, ("C", "glider", 100.0, 1000.0, -50.79),
+                            ("C", "drone", 100.0, 1000.0, 2.0), ("C", "unknown", 1300.0, 1000.0, 2.0), ("C", "airship", 100.0, 1000.0, 2.0)))
+    assert list(got) == [None, "impossible_value", None, *["changing_type"] * 3, *[None] * 6, "impossible_value", *["other_type"] * 3]
 
 
 def test_receivers_and_recording(mod):

@@ -116,8 +116,10 @@
   - [ ] Who may query positions older than 24 hours: OGN asks not to redistribute them, and a key opens
     every dataset (D35). On hold (Renaud, 2026-12-29). The table is open to every key until then.
   - [ ] Review the drafts in `datapackage.yaml` (5 warnings, 3 examples without `verified_at`).
-  - [ ] `suspect` rests on 14 devices of one evening, and the sign of `turn_rate` on 59 pairs of positions
-    from 4 helicopters: check both on a day with gliders.
+  - [ ] The sign of `turn_rate` rests on 59 pairs of positions from 4 helicopters: check it on a day with
+    gliders.
+  - [ ] The first rule of `suspect` marked good aircraft. New rule in `fetch.py` (2026-12-31); run
+    `deploy/ogn-suspect.sh` for the hours already stored.
   - [ ] `checks.yaml`: none yet. Candidate once there is summer data: take-offs per airfield and day
     against OGN FlightBook (swissgrid_project, `data/glider/README.md`).
   - [ ] ADS-L (`OGADSL`, 509 of 131,996 lines on 2026-11-30) is not recorded: the Swiss aviation office

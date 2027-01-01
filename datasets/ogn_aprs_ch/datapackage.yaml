@@ -95,7 +95,8 @@ resources:
           type: string
           description: A known problem of the row, null for none. The values are kept as received; leave these rows out.  # draft by Claude
           categories:  # draft by Claude
-            - {value: changing_type, label: "The device showed 3 or more aircraft types within the hour: probably a ground station that decodes noise. All its rows of the hour are marked"}
+            - {value: changing_type, label: "No aircraft type has 70 % of the device's rows in the hour: probably a ground station that decodes noise. All its rows of the hour are marked"}
+            - {value: other_type, label: "The row has another aircraft type than most rows of the device in the hour: a message decoded with errors. Only these rows of the device are marked"}
             - {value: impossible_value, label: "Speed above 1,200 km/h, altitude above 15,000 m, or a climb at the limit of its field (50.8 m/s)"}
   - name: receivers
     description: One row per message of a ground station - its position (about every 2 minutes) or its status (about every 5 minutes).  # draft by Claude
@@ -148,8 +149,8 @@ adele:
       One position has one row per ground station that heard it (up to 12). Before counting or
       averaging, keep one row per (device, valid_at).
     - >-
-      Leave out the rows where suspect is not null. In the 23 minutes recorded on the evening of
-      2026-12-29, two such devices gave half of the rows.
+      Leave out the rows where suspect is not null: noise that ground stations decode as aircraft.
+      7 % of the rows on 2026-12-30, 58 % on the evening of 2026-12-29, when few aircraft flew.
     - >-
       A device has a new code every UTC day, and also after a restart of the server: count
       devices per day, never over several days.
